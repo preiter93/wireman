@@ -54,3 +54,4 @@ hide = false
 
 [editor]
 line_numbers = "absolute"
+syntax_theme = "one-dark"

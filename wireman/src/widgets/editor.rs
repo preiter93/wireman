@@ -1,12 +1,12 @@
 use arboard::Clipboard;
 use crossterm::event::MouseEvent;
 use crossterm::event::{KeyCode, KeyEvent};
-use edtui::EditorEventHandler;
 use edtui::{
     actions::{Execute, SwitchMode},
     clipboard::ClipboardTrait,
     EditorMode, EditorState, EditorTheme, EditorView, Index2, Lines, RowIndex,
 };
+use edtui::{EditorEventHandler, SyntaxHighlighter};
 use ratatui::{
     prelude::*,
     widgets::{Block, Borders},
@@ -33,6 +33,9 @@ pub struct TextEditor {
 
     /// Whether this is a single line editor.
     single_line: bool,
+
+    /// Whether the text was json when it was last set.
+    is_json: bool,
 }
 
 impl Default for TextEditor {
@@ -52,6 +55,7 @@ impl TextEditor {
             error: None,
             focus: false,
             single_line: false,
+            is_json: true,
         }
     }
     /// Returns an empty single line editor
@@ -64,6 +68,7 @@ impl TextEditor {
             error: None,
             focus: false,
             single_line: true,
+            is_json: true,
         }
     }
 
@@ -105,6 +110,7 @@ impl TextEditor {
             let chars: Vec<char> = line.chars().collect();
             self.state.lines.push(chars);
         }
+        self.is_json = is_json(text);
     }
 
     /// Return the error
@@ -268,15 +274,40 @@ pub fn pretty_format_json(input: &str) -> Result<String, ErrorKind> {
     Ok(pretty)
 }
 
+/// Whether the text is empty or a sequence of json values, e.g. streamed messages.
+fn is_json(text: &str) -> bool {
+    serde_json::Deserializer::from_str(text)
+        .into_iter::<serde_json::Value>()
+        .all(|value| value.is_ok())
+}
+
+static SYNTAX_HIGHLIGHTER: OnceLock<Option<SyntaxHighlighter>> = OnceLock::new();
+
+/// Returns the json syntax highlighter of the theme, if the editor holds json.
+fn syntax_highlighter(editor: &TextEditor) -> Option<SyntaxHighlighter> {
+    if !editor.is_json {
+        return None;
+    }
+    SYNTAX_HIGHLIGHTER
+        .get_or_init(|| {
+            let syntax_theme = Theme::global().editor.syntax_theme.as_deref()?;
+            SyntaxHighlighter::new(syntax_theme, "json")
+                .map_err(|err| Logger::debug(format!("Failed to load syntax theme: {err}")))
+                .ok()
+        })
+        .clone()
+}
+
 /// Returns the editors view when selected.
-pub fn view_selected<S: Into<String>>(state: &mut EditorState, title: S) -> EditorView<'_, '_> {
+pub fn view_selected<S: Into<String>>(editor: &mut TextEditor, title: S) -> EditorView<'_, '_> {
     let theme = Theme::global();
+    let syntax_highlighter = syntax_highlighter(editor);
     let line_numbers = match theme.editor.line_numbers {
         wireman_theme::LineNumbers::None => edtui::LineNumbers::None,
         wireman_theme::LineNumbers::Absolute => edtui::LineNumbers::Absolute,
         wireman_theme::LineNumbers::Relative => edtui::LineNumbers::Relative,
     };
-    EditorView::new(state)
+    EditorView::new(&mut editor.state)
         .theme(
             EditorTheme::default()
                 .block(
@@ -294,18 +325,20 @@ pub fn view_selected<S: Into<String>>(state: &mut EditorState, title: S) -> Edit
                 .selection_style(theme.highlight.focused.reversed())
                 .hide_status_line(),
         )
+        .syntax_highlighter(syntax_highlighter)
         .line_numbers(line_numbers)
 }
 
 /// Returns the editors view when unselected
-pub fn view_unselected<S: Into<String>>(state: &mut EditorState, title: S) -> EditorView<'_, '_> {
+pub fn view_unselected<S: Into<String>>(editor: &mut TextEditor, title: S) -> EditorView<'_, '_> {
     let theme = Theme::global();
+    let syntax_highlighter = syntax_highlighter(editor);
     let line_numbers = match theme.editor.line_numbers {
         wireman_theme::LineNumbers::None => edtui::LineNumbers::None,
         wireman_theme::LineNumbers::Absolute => edtui::LineNumbers::Absolute,
         wireman_theme::LineNumbers::Relative => edtui::LineNumbers::Relative,
     };
-    EditorView::new(state)
+    EditorView::new(&mut editor.state)
         .theme(
             EditorTheme::default()
                 .block(
@@ -323,6 +356,7 @@ pub fn view_unselected<S: Into<String>>(state: &mut EditorState, title: S) -> Ed
                 .cursor_style(theme.base.unfocused)
                 .selection_style(theme.highlight.unfocused.reversed()),
         )
+        .syntax_highlighter(syntax_highlighter)
         .line_numbers(line_numbers)
 }
 
@@ -418,4 +452,16 @@ impl ClipboardTrait for ClipboardWrapper {
 pub fn yank_to_clipboard(text: &str) {
     let mut clipboard = get_clipboard();
     clipboard.set_text(text.to_string());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_syntax_themes_exist() {
+        for theme in ["one-dark", "dracula"] {
+            assert!(SyntaxHighlighter::new(theme, "json").is_ok(), "{theme}");
+        }
+    }
 }

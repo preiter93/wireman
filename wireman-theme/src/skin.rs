@@ -114,6 +114,9 @@ impl Skin {
         if let Some(line_numbers) = self.editor.line_numbers {
             theme.editor.line_numbers = line_numbers;
         }
+        if let Some(syntax_theme) = &self.editor.syntax_theme {
+            theme.editor.syntax_theme = (syntax_theme != "none").then(|| syntax_theme.clone());
+        }
     }
 }
 
@@ -182,6 +185,7 @@ pub(crate) struct Status {
 #[derive(Debug, Deserialize, Default)]
 pub(crate) struct Editor {
     pub line_numbers: Option<LineNumbers>,
+    pub syntax_theme: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Default)]

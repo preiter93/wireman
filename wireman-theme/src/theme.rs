@@ -83,12 +83,16 @@ impl Default for Border {
 #[derive(Debug, Clone)]
 pub struct Editor {
     pub line_numbers: LineNumbers,
+    /// The syntax highlighting theme of the editor, e.g. "dracula".
+    /// Syntax highlighting is disabled if unset or "none".
+    pub syntax_theme: Option<String>,
 }
 
 impl Default for Editor {
     fn default() -> Self {
         Self {
             line_numbers: LineNumbers::Absolute,
+            syntax_theme: None,
         }
     }
 }
