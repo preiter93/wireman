@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::fmt::Write;
 
 use http::Uri;
-use prost_reflect::MethodDescriptor;
+use luna_grpc::MethodDescriptor;
 
 /// Generate a `grpcurl` command as a string for sending a `gRPC` request.
 ///
@@ -45,8 +45,7 @@ pub fn grpcurl<T: Into<Uri>>(
 
 #[cfg(test)]
 mod test {
-    use crate::descriptor::RequestMessage;
-    use crate::ProtoDescriptor;
+    use luna_grpc::Schema;
 
     use super::*;
 
@@ -55,8 +54,7 @@ mod test {
         // given
         let includes = vec!["/Users/myworkspace".to_string()];
         let given_uri = Uri::from_static("http://localhost:50051");
-        let test_message = load_test_message("Simple");
-        let given_method = test_message.method_descriptor();
+        let given_method = load_test_method("Simple");
         let given_message = "{\n  \"number\": 0\n}";
         let expected = "grpcurl -d @ -plaintext localhost:50051 proto.TestService.Simple <<EOM\n{\n  \"number\": 0\n}\nEOM";
 
@@ -78,8 +76,7 @@ mod test {
         // given
         let includes = vec!["/Users/myworkspace".to_string()];
         let given_uri = Uri::from_static("http://localhost:50051");
-        let test_message = load_test_message("Simple");
-        let given_method = test_message.method_descriptor();
+        let given_method = load_test_method("Simple");
         let given_message = "{\n  \"number\": 0\n}";
         let mut metadata = HashMap::new();
         metadata.insert("authorization".to_string(), "Bearer $TOKEN".to_string());
@@ -99,16 +96,10 @@ mod test {
         assert!(cmd.contains("proto.TestService.Simple"));
     }
 
-    fn load_test_message(method: &str) -> RequestMessage {
-        let files = vec!["test_files/test.proto"];
-        let includes = vec!["."];
-
-        let desc = ProtoDescriptor::new(includes, files).unwrap();
-
-        let method = desc
-            .get_method_by_name("proto.TestService", method)
-            .unwrap();
-        let request = method.input();
-        RequestMessage::new(request, method)
+    fn load_test_method(method: &str) -> MethodDescriptor {
+        let schema = Schema::from_files(vec!["."], vec!["test_files/test.proto"]).unwrap();
+        schema
+            .method(&format!("proto.TestService.{method}"))
+            .unwrap()
     }
 }

@@ -4,6 +4,9 @@ mod app;
 mod call;
 mod context;
 mod events;
+mod features;
+#[cfg(feature = "mcp")]
+mod mcp;
 mod model;
 mod term;
 mod view;
@@ -74,7 +77,7 @@ async fn main() -> Result<()> {
 #[cfg(feature = "mcp")]
 async fn run_mcp(args: &cli::Args) -> Result<()> {
     let (config, _) = init_from_env(args)?;
-    wireman_mcp::run(config).await
+    mcp::run(config).await
 }
 
 #[cfg(not(feature = "mcp"))]

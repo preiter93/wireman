@@ -1,5 +1,4 @@
-use crate::{error::Error, Result};
-use prost_reflect::MethodDescriptor;
+use luna_grpc::MethodDescriptor;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
@@ -7,6 +6,13 @@ use std::{
     io::Write,
     path::{Path, PathBuf},
 };
+
+/// The error of reading or writing the history.
+#[derive(thiserror::Error, Debug)]
+#[error("history: {0}")]
+pub struct HistoryError(String);
+
+type Result<T> = std::result::Result<T, HistoryError>;
 
 /// A request saved in the history.
 #[derive(Serialize, Deserialize, Eq, PartialEq, Debug)]
@@ -52,14 +58,13 @@ impl History {
 
         // The history can contain tokens, so only the user may read it.
         if let Some(directory) = path.parent() {
-            std::fs::create_dir_all(directory).map_err(|err| {
-                Error::HistoryError(format!("cannot create {directory:?}: {err}"))
-            })?;
+            std::fs::create_dir_all(directory)
+                .map_err(|err| HistoryError(format!("cannot create {directory:?}: {err}")))?;
             make_private(directory, 0o700)?;
         }
 
         let json = serde_json::to_string_pretty(data)
-            .map_err(|err| Error::HistoryError(format!("cannot serialize {path:?}: {err}")))?;
+            .map_err(|err| HistoryError(format!("cannot serialize {path:?}: {err}")))?;
 
         let mut options = OpenOptions::new();
         options.write(true).create(true).truncate(true);
@@ -68,12 +73,12 @@ impl History {
 
         let mut file = options
             .open(&path)
-            .map_err(|err| Error::HistoryError(format!("cannot write {path:?}: {err}")))?;
+            .map_err(|err| HistoryError(format!("cannot write {path:?}: {err}")))?;
 
         make_private(&path, 0o600)?;
 
         file.write_all(json.as_bytes())
-            .map_err(|err| Error::HistoryError(format!("cannot write {path:?}: {err}")))
+            .map_err(|err| HistoryError(format!("cannot write {path:?}: {err}")))
     }
 
     /// Loads the request of the method in the save spot. Returns `None` if
@@ -89,9 +94,9 @@ impl History {
         }
 
         let content = std::fs::read_to_string(&path)
-            .map_err(|err| Error::HistoryError(format!("cannot read {path:?}: {err}")))?;
+            .map_err(|err| HistoryError(format!("cannot read {path:?}: {err}")))?;
         let data = serde_json::from_str(&content)
-            .map_err(|err| Error::HistoryError(format!("cannot parse {path:?}: {err}")))?;
+            .map_err(|err| HistoryError(format!("cannot parse {path:?}: {err}")))?;
 
         Ok(Some(data))
     }
@@ -104,12 +109,12 @@ impl History {
     pub fn delete(&self, method: &MethodDescriptor, save_spot: usize) -> Result<()> {
         let path = self.path(method, save_spot)?;
         std::fs::remove_file(&path)
-            .map_err(|err| Error::HistoryError(format!("cannot delete {path:?}: {err}")))
+            .map_err(|err| HistoryError(format!("cannot delete {path:?}: {err}")))
     }
 
     fn path(&self, method: &MethodDescriptor, save_spot: usize) -> Result<PathBuf> {
         if !self.base_path.exists() {
-            return Err(Error::HistoryError(format!(
+            return Err(HistoryError(format!(
                 "directory {:?} does not exist",
                 self.base_path
             )));
@@ -126,7 +131,7 @@ fn make_private(path: &Path, mode: u32) -> Result<()> {
     use std::os::unix::fs::PermissionsExt;
 
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode))
-        .map_err(|err| Error::HistoryError(format!("cannot restrict {path:?}: {err}")))
+        .map_err(|err| HistoryError(format!("cannot restrict {path:?}: {err}")))
 }
 
 /// Other systems have no Unix permissions to restrict.
@@ -138,7 +143,7 @@ fn make_private(_: &Path, _: u32) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ProtoDescriptor;
+    use luna_grpc::Schema;
 
     #[test]
     fn test_save_and_load() {
@@ -168,10 +173,8 @@ mod tests {
             },
         ];
 
-        let descriptor = ProtoDescriptor::new(vec!["."], vec!["test_files/test.proto"]).unwrap();
-        let method = descriptor
-            .get_method_by_name("proto.TestService", "Simple")
-            .unwrap();
+        let schema = Schema::from_files(vec!["."], vec!["test_files/test.proto"]).unwrap();
+        let method = schema.method("proto.TestService.Simple").unwrap();
 
         for test_case in test_cases {
             let history = History::new(test_case.given_base_path);
@@ -215,10 +218,8 @@ mod tests {
 }"#;
         std::fs::write(directory.join("1.json"), given_file).unwrap();
 
-        let descriptor = ProtoDescriptor::new(vec!["."], vec!["test_files/test.proto"]).unwrap();
-        let method = descriptor
-            .get_method_by_name("proto.TestService", "Simple")
-            .unwrap();
+        let schema = Schema::from_files(vec!["."], vec!["test_files/test.proto"]).unwrap();
+        let method = schema.method("proto.TestService.Simple").unwrap();
         let data = History::new(base_path.clone()).load(&method, 1).unwrap();
 
         assert_eq!(data, Some(test_data()));

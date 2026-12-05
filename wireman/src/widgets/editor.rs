@@ -254,8 +254,8 @@ impl From<serde_json::Error> for ErrorKind {
     }
 }
 
-impl From<wireman_core::error::Error> for ErrorKind {
-    fn from(err: wireman_core::error::Error) -> Self {
+impl From<luna_grpc::error::Error> for ErrorKind {
+    fn from(err: luna_grpc::error::Error) -> Self {
         Self::default_error(err.to_string())
     }
 }

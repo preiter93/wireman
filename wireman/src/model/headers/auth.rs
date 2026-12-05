@@ -1,6 +1,6 @@
+use crate::features::expand_header;
 use crate::widgets::editor::TextEditor;
 use edtui::EditorMode;
-use wireman_core::features::expand_header;
 
 pub struct AuthHeader {
     pub(crate) bearer: TextEditor,

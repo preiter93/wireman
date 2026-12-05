@@ -1,16 +1,14 @@
 #![allow(clippy::module_name_repetitions)]
-use std::cell::RefCell;
-use std::rc::Rc;
+use luna_grpc::{MethodDescriptor, Schema, ServiceDescriptor};
 use tui_widget_list::ListState;
 use wireman_config::Config;
-use wireman_core::{MethodDescriptor, ProtoDescriptor, ServiceDescriptor};
 
 #[derive(Clone)]
 pub struct SelectionModel {
-    /// The proto descriptor, shared with the messages model
-    descriptor: Rc<RefCell<ProtoDescriptor>>,
+    /// The loaded protos
+    descriptor: Schema,
     /// The config to reload the proto descriptor from files
-    config: Config,
+    pub config: Config,
     /// a list of services.
     services: Vec<String>,
     /// A list of methods.
@@ -46,7 +44,7 @@ pub struct ServiceWithMethods {
 impl SelectionModel {
     /// Instantiates a [`SelectionModel`]. Requires the proto descriptor to
     /// retrieve the proto services and methods.
-    pub fn new(descriptor: Rc<RefCell<ProtoDescriptor>>, config: &Config) -> Self {
+    pub fn new(descriptor: Schema, config: &Config) -> Self {
         let mut model = Self {
             descriptor,
             config: config.clone(),
@@ -63,15 +61,14 @@ impl SelectionModel {
         model
     }
 
-    /// Replaces the shared proto descriptor and resets the selection.
-    pub fn reload(&mut self, descriptor: ProtoDescriptor, config: &Config) {
-        *self.descriptor.borrow_mut() = descriptor;
-        *self = Self::new(Rc::clone(&self.descriptor), config);
+    /// Replaces the proto descriptor and resets the selection.
+    pub fn reload(&mut self, descriptor: Schema, config: &Config) {
+        *self = Self::new(descriptor, config);
     }
 
     /// Loads the services and methods from the proto descriptor
     pub fn load_core_services_and_methods_from_files(&mut self) {
-        self.services = list_services(&self.descriptor.borrow());
+        self.services = list_services(&self.descriptor);
         self.services_state.select(None);
 
         self.methods = Vec::new();
@@ -79,7 +76,7 @@ impl SelectionModel {
 
         if !self.services.is_empty() {
             self.services_state.select(Some(0));
-            self.methods = list_methods(&self.descriptor.borrow(), &self.services[0]);
+            self.methods = list_methods(&self.descriptor, &self.services[0]);
         }
     }
 
@@ -90,9 +87,9 @@ impl SelectionModel {
             SelectionMode::ReflectionDialog => self.selection_mode = SelectionMode::File,
             SelectionMode::Reflection => {
                 if let Ok(descriptor) =
-                    ProtoDescriptor::new(self.config.includes(), self.config.files())
+                    Schema::from_files(self.config.includes(), self.config.files())
                 {
-                    *self.descriptor.borrow_mut() = descriptor;
+                    self.descriptor = descriptor;
                 }
                 self.load_core_services_and_methods_from_files();
                 self.selection_mode = SelectionMode::File;
@@ -102,8 +99,8 @@ impl SelectionModel {
     }
 
     /// Update the proto descriptor.
-    pub fn update_descriptor(&mut self, desc: ProtoDescriptor) {
-        *self.descriptor.borrow_mut() = desc;
+    pub fn update_descriptor(&mut self, desc: Schema) {
+        self.descriptor = desc;
         self.load_core_services_and_methods_from_files();
     }
 
@@ -214,7 +211,7 @@ impl SelectionModel {
     pub fn load_methods(&mut self) {
         if let Some(service_index) = self.services_state.selected {
             let service_name = &self.services()[service_index];
-            self.methods = list_methods(&self.descriptor.borrow(), service_name);
+            self.methods = list_methods(&self.descriptor, service_name);
         }
     }
 
@@ -294,7 +291,7 @@ impl SelectionModel {
     pub fn selected_service(&self) -> Option<ServiceDescriptor> {
         if let Some(index) = self.services_state.selected {
             let name = &self.services[index];
-            return self.descriptor.borrow().get_service_by_name(name);
+            return self.descriptor.service(name);
         }
         None
     }
@@ -308,8 +305,7 @@ impl SelectionModel {
             let method_name = &self.methods()[method_index];
             return self
                 .descriptor
-                .borrow()
-                .get_method_by_name(service_name, method_name);
+                .method(&format!("{service_name}.{method_name}"));
         }
         None
     }
@@ -408,18 +404,18 @@ impl SelectionModel {
     }
 }
 
-fn list_services(descriptor: &ProtoDescriptor) -> Vec<String> {
+fn list_services(descriptor: &Schema) -> Vec<String> {
     descriptor
-        .get_services()
+        .services()
         .iter()
         .map(|service| service.full_name().to_string())
         .collect()
 }
 
-fn list_methods(descriptor: &ProtoDescriptor, service_name: &str) -> Vec<String> {
-    if let Some(service) = descriptor.get_service_by_name(service_name) {
+fn list_methods(descriptor: &Schema, service_name: &str) -> Vec<String> {
+    if let Some(service) = descriptor.service(service_name) {
         return descriptor
-            .get_methods(&service)
+            .methods(&service)
             .iter()
             .map(|method| method.name().to_string())
             .collect();

@@ -1,8 +1,8 @@
 use std::{cell::RefCell, error::Error, rc::Rc};
 
+use luna_grpc::Schema;
 use ratatui::{layout::Direction, prelude::Rect};
 use wireman_config::Config;
-use wireman_core::ProtoDescriptor;
 
 use crate::model::{
     configuration::ConfigurationModel, headers::HeadersModel, history::HistoryModel,
@@ -71,10 +71,7 @@ impl HelpContext {
 impl AppContext {
     pub fn new(env: &Config, config_file: Option<String>) -> Result<Self> {
         // The proto descriptor
-        let descriptor = Rc::new(RefCell::new(ProtoDescriptor::new(
-            env.includes(),
-            env.files(),
-        )?));
+        let descriptor = Schema::from_files(env.includes(), env.files())?;
 
         // The history model
         let history = Rc::new(RefCell::new(HistoryModel::new(env)));
@@ -89,10 +86,7 @@ impl AppContext {
         )));
 
         // The selection model
-        let selection = Rc::new(RefCell::new(SelectionModel::new(
-            Rc::clone(&descriptor),
-            env,
-        )));
+        let selection = Rc::new(RefCell::new(SelectionModel::new(descriptor, env)));
 
         // The configuration model.
         let configuration = Rc::new(RefCell::new(ConfigurationModel::new(config_file)));
@@ -105,7 +99,6 @@ impl AppContext {
 
         // The messages model
         let messages = Rc::new(RefCell::new(MessagesModel::new(
-            descriptor,
             env,
             Rc::clone(&headers),
             Rc::clone(&history),
@@ -133,7 +126,7 @@ impl AppContext {
     }
 
     pub fn reload(&mut self, env: &Config) {
-        let Ok(descriptor) = ProtoDescriptor::new(env.includes(), env.files()) else {
+        let Ok(descriptor) = Schema::from_files(env.includes(), env.files()) else {
             return;
         };
 
