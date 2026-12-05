@@ -1,10 +1,8 @@
 use super::{headers::MetaHeaders, MessagesModel};
+use crate::features::{is_auth_command, History, HistoryData};
+use luna_grpc::MethodDescriptor;
 use std::path::PathBuf;
 use wireman_config::Config;
-use wireman_core::{
-    features::{is_auth_command, History, HistoryData},
-    MethodDescriptor,
-};
 use wireman_logger::Logger;
 
 #[derive(Clone)]

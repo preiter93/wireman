@@ -2,9 +2,9 @@ pub(crate) mod configuration;
 pub(crate) mod headers;
 pub(crate) mod messages;
 pub(crate) mod selection;
+use luna_grpc::Schema;
 use std::fmt::Display;
 use std::pin::Pin;
-use wireman_core::ProtoDescriptor;
 
 use crate::app::App;
 use crate::context::{AppContext, HelpContext, MessagesTab, SelectionTab, Tab};
@@ -28,7 +28,7 @@ use self::messages::response::ResponseEventHandler;
 
 pub(crate) enum InternalStreamData {
     Request(RequestResult),
-    Reflection(Result<ProtoDescriptor, String>),
+    Reflection(Result<Schema, String>),
     Done,
 }
 
@@ -187,14 +187,14 @@ impl App {
         // Dispatch a grpc request event in a separate thread.
         if self.ctx.messages.borrow().dispatch {
             let mut messages_model = self.ctx.messages.borrow_mut();
-            let tls = messages_model.tls_config();
+            let client = messages_model.client();
             messages_model.dispatch = false;
-            match (messages_model.get_request(), tls) {
-                (Ok(head), Ok(tls)) => {
+            match (messages_model.get_request(), client) {
+                (Ok(head), Ok(client)) => {
                     // Client- and bidi-streaming open an interactive session:
                     // the head is the first message, the rest are fed via the
                     // returned receiver as the user sends them.
-                    let rx = if head.method_descriptor().is_client_streaming() {
+                    let rx = if head.method().is_client_streaming() {
                         let rx = messages_model.open_stream();
                         messages_model.push_stream_message(head.clone());
                         Some(rx)
@@ -203,7 +203,7 @@ impl App {
                     };
 
                     let handler = tokio::spawn(async move {
-                        let stream = call(head, rx, tls).await;
+                        let stream = call(client, head, rx).await;
                         drain_to(stream, &sx1).await;
                     });
                     messages_model.handler = Some(handler);

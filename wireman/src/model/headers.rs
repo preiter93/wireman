@@ -1,12 +1,13 @@
 pub mod auth;
 pub use auth::{AuthHeader, AuthSelection};
 pub mod meta;
+use crate::features::expand_header;
 use crate::{model::history::HistoryModel, widgets::editor::TextEditor};
 use edtui::EditorMode;
+use luna_grpc::MethodDescriptor;
 pub use meta::MetaHeaders;
 use ratatui::prelude::Rect;
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
-use wireman_core::{features::expand_header, MethodDescriptor};
 
 /// The data model for the `gRPC` headers. Contains authorization
 /// headers and metadata key value headers.

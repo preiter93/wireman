@@ -2,11 +2,10 @@
 use super::headers::HeadersModel;
 use super::SelectionModel;
 use crate::events::InternalStreamData;
+use luna_grpc::{Client, Metadata, Schema, TlsConfig};
 use std::cell::RefCell;
 use std::rc::Rc;
 use tokio::sync::mpsc::Sender;
-use wireman_core::descriptor::ReflectionRequest;
-use wireman_core::ProtoDescriptor;
 
 #[derive(Clone)]
 pub struct ReflectionModel {
@@ -39,7 +38,11 @@ impl ReflectionModel {
         let request = self.build_request();
         self.dispatch_reflection = false;
         tokio::spawn(async move {
-            let event = match ProtoDescriptor::from_reflection(request).await {
+            let result = match request {
+                Ok((client, metadata)) => Schema::from_reflection(&client, &metadata).await,
+                Err(err) => Err(err),
+            };
+            let event = match result {
                 Ok(desc) => InternalStreamData::Reflection(Ok(desc)),
                 Err(err) => {
                     InternalStreamData::Reflection(Err(format!("Server reflection failed: {err}")))
@@ -49,21 +52,23 @@ impl ReflectionModel {
         });
     }
 
-    // Builds the grpc request
-    pub fn build_request(&mut self) -> ReflectionRequest {
+    // Builds the client and metadata of the reflection request
+    pub fn build_request(&mut self) -> luna_grpc::Result<(Client, Metadata)> {
         let headers = self.headers.borrow();
 
-        // Address
-        let address = headers.address();
-        let mut req = ReflectionRequest::new(&address);
+        // Client
+        let tls = &self.selection.borrow().config.tls;
+        let tls = TlsConfig::from_settings(tls.use_native, tls.custom_cert.clone())?;
+        let client = Client::new(&headers.address(), tls)?;
 
         // Metadata
+        let mut metadata = Metadata::new();
         for (key, val) in headers.auth_headers_expanded() {
             if !key.is_empty() {
-                let _ = req.insert_metadata(&key, &val);
+                let _ = metadata.insert_ascii(&key, &val);
             }
         }
 
-        req
+        Ok((client, metadata))
     }
 }

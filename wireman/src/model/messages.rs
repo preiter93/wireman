@@ -1,19 +1,15 @@
 #![allow(clippy::module_name_repetitions)]
 use super::{headers::HeadersModel, history::HistoryModel};
+use crate::features::{grpcurl, wireman_call};
 use crate::widgets::editor::{pretty_format_json, yank_to_clipboard, ErrorKind, TextEditor};
 use futures::channel::mpsc::{self, UnboundedReceiver, UnboundedSender};
 use futures::{self, Stream, StreamExt};
 use http::Uri;
+use luna_grpc::{describe, Client, Message, MethodDescriptor, Request, TlsConfig};
 use ratatui::prelude::Rect;
 use std::{cell::RefCell, collections::HashMap, pin::Pin, rc::Rc};
 use tokio::task::JoinHandle;
 use wireman_config::Config;
-use wireman_core::{
-    client::tls::TlsConfig,
-    descriptor::{DynamicMessage, RequestMessage},
-    features::{grpcurl, wireman_call},
-    MethodDescriptor, ProtoDescriptor,
-};
 
 /// Map from Method to request/response message
 type MessagesCache = HashMap<String, (String, String)>;
@@ -52,7 +48,7 @@ pub struct MessagesModel {
 
     /// Sender for the outbound message stream of an open client- or bidirectional-streaming call.
     /// `None` when no stream session is active.
-    pub stream_tx: Option<UnboundedSender<RequestMessage>>,
+    pub stream_tx: Option<UnboundedSender<Request>>,
 
     /// Number of messages sent on the current client-side stream.
     pub stream_count: usize,
@@ -61,7 +57,6 @@ pub struct MessagesModel {
 impl Default for MessagesModel {
     fn default() -> Self {
         Self::new(
-            Rc::new(RefCell::new(ProtoDescriptor::default())),
             &Config::default(),
             Rc::new(RefCell::new(HeadersModel::default())),
             Rc::new(RefCell::new(HistoryModel::default())),
@@ -73,12 +68,11 @@ impl MessagesModel {
     /// Instantiates a request and response model and returns
     /// the common messages model.
     pub fn new(
-        descriptor: Rc<RefCell<ProtoDescriptor>>,
         config: &Config,
         headers: Rc<RefCell<HeadersModel>>,
         history: Rc<RefCell<HistoryModel>>,
     ) -> Self {
-        let request = RequestModel::new(descriptor);
+        let request = RequestModel::new();
         let response = ResponseModel::new();
         Self {
             request,
@@ -155,24 +149,6 @@ impl MessagesModel {
         self.response.editor.set_text_raw(&resp);
     }
 
-    /// Returns the request as json string
-    pub fn to_json(&self) -> String {
-        if let Some(method) = &self.selected_method {
-            let json = self.request.editor.get_text_raw();
-            match self
-                .request
-                .descriptor
-                .borrow()
-                .request_from_json(method, &json)
-            {
-                Ok(req) => try_pretty_format_json(&req.to_json().unwrap()),
-                Err(_) => String::new(),
-            }
-        } else {
-            String::new()
-        }
-    }
-
     /// Marks a request to be dispatched on the next frame, or sends the next
     /// message when a client-side stream is already open.
     pub fn start_request(&mut self) {
@@ -204,7 +180,7 @@ impl MessagesModel {
 
     /// Opens a client-side stream and returns the receiver feeding the
     /// outbound messages.
-    pub fn open_stream(&mut self) -> UnboundedReceiver<RequestMessage> {
+    pub fn open_stream(&mut self) -> UnboundedReceiver<Request> {
         let (tx, rx) = mpsc::unbounded();
         self.stream_tx = Some(tx);
         self.stream_count = 0;
@@ -212,7 +188,7 @@ impl MessagesModel {
     }
 
     /// Pushes a message onto the open stream and updates the status.
-    pub fn push_stream_message(&mut self, req: RequestMessage) {
+    pub fn push_stream_message(&mut self, req: Request) {
         let Some(tx) = &self.stream_tx else { return };
         if tx.unbounded_send(req).is_err() {
             self.stream_tx = None;
@@ -269,9 +245,9 @@ impl MessagesModel {
             .is_some_and(|m| m.is_client_streaming() && m.is_server_streaming())
     }
 
-    // Builds the request message from the editor, including metadata and
-    // address. For streaming methods this is the first ("head") message.
-    pub fn get_request(&mut self) -> Result<RequestMessage, ErrorKind> {
+    // Builds the request message from the editor, including metadata.
+    // For streaming methods this is the first ("head") message.
+    pub fn get_request(&mut self) -> Result<Request, ErrorKind> {
         let Some(method) = self.selected_method.clone() else {
             let err = ErrorKind::default_error("Select a method!");
             self.response.editor.set_error(Some(err.clone()));
@@ -279,11 +255,7 @@ impl MessagesModel {
             return Err(ErrorKind::default_error("No method selected"));
         };
         let json = self.request.editor.get_text_raw();
-        let mut req = self
-            .request
-            .descriptor
-            .borrow()
-            .request_from_json(&method, &json)?;
+        let mut req = Request::from_json(method, &json)?;
 
         let headers = self.headers.borrow();
         for (key, val) in headers.headers_expanded() {
@@ -292,7 +264,6 @@ impl MessagesModel {
             }
         }
 
-        req.set_address(&headers.address());
         Ok(req)
     }
 
@@ -343,13 +314,12 @@ impl MessagesModel {
         }
     }
 
-    /// Returns the TLS config for the grpc request.
-    pub fn tls_config(&self) -> Result<Option<TlsConfig>, ErrorKind> {
+    /// Returns a client for the server address with the TLS settings of the config.
+    pub fn client(&self) -> Result<Client, ErrorKind> {
         let tls = &self.config.tls;
-        Ok(TlsConfig::from_settings(
-            tls.use_native,
-            tls.custom_cert.clone(),
-        )?)
+        let tls = TlsConfig::from_settings(tls.use_native, tls.custom_cert.clone())?;
+        let address = self.headers.borrow().address();
+        Ok(Client::new(&address, tls)?)
     }
 
     pub fn handle_history_reload(&mut self, index: usize) {
@@ -362,13 +332,13 @@ impl MessagesModel {
 
 /// Calls the `gRPC` method of the request and maps its responses to request results.
 pub(crate) async fn call(
-    head: RequestMessage,
-    messages: Option<UnboundedReceiver<RequestMessage>>,
-    tls: Option<TlsConfig>,
+    client: Client,
+    head: Request,
+    messages: Option<UnboundedReceiver<Request>>,
 ) -> Pin<Box<dyn Stream<Item = RequestResult> + Send>> {
     // Without an open stream session there are no further messages to send.
     let messages = futures::stream::iter(messages).flatten();
-    let responses = wireman_core::client::call(&head, messages, tls).await;
+    let responses = client.call(head, messages).await;
 
     responses
         .map(|response| match response {
@@ -412,9 +382,6 @@ impl RequestResult {
 
 #[derive(Clone)]
 pub struct RequestModel {
-    /// The proto descriptor, shared with the selection model
-    pub descriptor: Rc<RefCell<ProtoDescriptor>>,
-
     /// The currently active editor
     pub editor: TextEditor,
 
@@ -429,11 +396,9 @@ pub struct RequestModel {
 }
 
 impl RequestModel {
-    /// Returns a request model. Requires the proto descriptor to load the
-    /// request templates.
-    pub fn new(descriptor: Rc<RefCell<ProtoDescriptor>>) -> Self {
+    /// Returns a request model.
+    pub fn new() -> Self {
         Self {
-            descriptor,
             editor: TextEditor::new(),
             metadata: String::new(),
             window_size: 50,
@@ -443,10 +408,7 @@ impl RequestModel {
 
     /// Loads a new request message template into the editor.
     pub fn load_template(&mut self, method: &MethodDescriptor) {
-        let mut request = self.descriptor.borrow().get_request(method);
-        request.message_mut().apply_template();
-        let json = request
-            .message()
+        let json = describe::example(&method.input())
             .to_json()
             .map_or("{}".to_string(), |json| try_pretty_format_json(&json));
         self.editor.set_text_raw(&json);
@@ -507,7 +469,7 @@ fn try_pretty_format_json(input: &str) -> String {
     pretty_format_json(input).unwrap_or_else(|_| input.to_string())
 }
 
-fn unmarshal_message(message: &DynamicMessage) -> RequestResult {
+fn unmarshal_message(message: &Message) -> RequestResult {
     if let Ok(json) = message.to_json() {
         let formatted_json = try_pretty_format_json(&json);
         RequestResult::data(formatted_json)

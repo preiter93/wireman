@@ -1,8 +1,8 @@
 use super::root::layout;
 use crate::{model::history::HistoryModel, widgets::tabs::ActivatableTabs};
 
+use luna_grpc::MethodDescriptor;
 use ratatui::prelude::*;
-use wireman_core::MethodDescriptor;
 use wireman_theme::Theme;
 
 pub struct HistoryTabs<'a> {

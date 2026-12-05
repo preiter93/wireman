@@ -1,4 +1,4 @@
-use prost_reflect::MethodDescriptor;
+use luna_grpc::MethodDescriptor;
 use std::collections::HashMap;
 use std::fmt::Write;
 
@@ -41,7 +41,7 @@ fn quote(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ProtoDescriptor;
+    use luna_grpc::Schema;
 
     #[test]
     fn test_wireman_call() {
@@ -82,10 +82,8 @@ mod tests {
             },
         ];
 
-        let descriptor = ProtoDescriptor::new(vec!["."], vec!["test_files/test.proto"]).unwrap();
-        let method = descriptor
-            .get_method_by_name("proto.TestService", "Simple")
-            .unwrap();
+        let schema = Schema::from_files(vec!["."], vec!["test_files/test.proto"]).unwrap();
+        let method = schema.method("proto.TestService.Simple").unwrap();
 
         for test_case in test_cases {
             let headers = test_case

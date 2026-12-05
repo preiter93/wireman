@@ -1,12 +1,9 @@
+use crate::features::{expand_auth_header, expand_header};
 use crate::widgets::editor::pretty_format_json;
 use futures::StreamExt;
+use luna_grpc::{Client, Request, Schema, TlsConfig};
 use std::error::Error;
 use wireman_config::{cli::Args, init_from_env};
-use wireman_core::{
-    client::{send, tls::TlsConfig},
-    features::{expand_auth_header, expand_header},
-    ProtoDescriptor,
-};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -19,7 +16,10 @@ pub async fn run(
     address: Option<&str>,
 ) -> Result<()> {
     let (config, _) = init_from_env(args)?;
-    let descriptor = ProtoDescriptor::new(config.includes(), config.files())?;
+    let schema = Schema::from_files(config.includes(), config.files())?;
+    let method = schema
+        .method(method_name)
+        .ok_or(format!("method {method_name} not found"))?;
 
     let address = address
         .map(str::to_string)
@@ -42,7 +42,13 @@ pub async fn run(
 
     let tls = TlsConfig::from_settings(config.tls.use_native, config.tls.custom_cert.clone())?;
 
-    let mut responses = send(&descriptor, method_name, data, &address, &all_headers, tls).await?;
+    let mut request = Request::from_json(method, data)?;
+    for (key, value) in &all_headers {
+        request.insert_metadata(key, value)?;
+    }
+
+    let client = Client::new(&address, tls)?;
+    let mut responses = client.send(request).await;
     while let Some(response) = responses.next().await {
         let json = response?.message.to_json()?;
         println!("{}", pretty_format_json(&json).unwrap_or(json));

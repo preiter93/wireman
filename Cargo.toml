@@ -1,13 +1,11 @@
 [workspace]
 
 members = [
-    "wireman-core",
     "wireman-config",
     "wireman-logger",
     "wireman-theme",
     "wireman",
     "wireman-event-handler",
-    "wireman-mcp",
 ]
 
 default-members = ["wireman"]
@@ -15,9 +13,9 @@ default-members = ["wireman"]
 resolver = "2"
 
 [patch.crates-io]
-wireman-core = { path = "wireman-core" }
+luna-grpc = { git = "https://github.com/preiter93/luna-grpc" }
+luna-grpc-mcp = { git = "https://github.com/preiter93/luna-grpc" }
 wireman-config = { path = "wireman-config" }
 wireman-logger = { path = "wireman-logger" }
 wireman-theme = { path = "wireman-theme" }
 wireman-event-handler = { path = "wireman-event-handler" }
-wireman-mcp = { path = "wireman-mcp" }

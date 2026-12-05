@@ -1397,6 +1397,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "luna-grpc"
+version = "0.1.0"
+source = "git+https://github.com/preiter93/luna-grpc#fe991dbb0cad5691d2c2ae3a95ff8374ede0f164"
+dependencies = [
+ "http",
+ "prost",
+ "prost-reflect",
+ "prost-types",
+ "protox",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio-stream",
+ "tonic",
+ "tonic-reflection",
+]
+
+[[package]]
+name = "luna-grpc-mcp"
+version = "0.1.0"
+source = "git+https://github.com/preiter93/luna-grpc#fe991dbb0cad5691d2c2ae3a95ff8374ede0f164"
+dependencies = [
+ "futures",
+ "luna-grpc",
+ "rmcp",
+ "schemars",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "mac_address"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3685,15 +3717,17 @@ dependencies = [
  "edtui",
  "futures",
  "http",
+ "luna-grpc",
+ "luna-grpc-mcp",
  "ratatui",
+ "serde",
  "serde_json",
+ "thiserror 2.0.21",
  "tokio",
  "tui-widget-list",
  "wireman-config",
- "wireman-core",
  "wireman-event-handler",
  "wireman-logger",
- "wireman-mcp",
  "wireman-theme",
 ]
 
@@ -3707,24 +3741,6 @@ dependencies = [
  "thiserror 2.0.21",
  "toml",
  "wireman-logger",
-]
-
-[[package]]
-name = "wireman-core"
-version = "0.3.0"
-dependencies = [
- "http",
- "prost",
- "prost-reflect",
- "prost-types",
- "protox",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
- "tokio-stream",
- "tonic",
- "tonic-reflection",
 ]
 
 [[package]]
@@ -3742,20 +3758,6 @@ dependencies = [
  "chrono",
  "once_cell",
  "serde",
-]
-
-[[package]]
-name = "wireman-mcp"
-version = "0.1.0"
-dependencies = [
- "futures",
- "rmcp",
- "schemars",
- "serde",
- "serde_json",
- "tokio",
- "wireman-config",
- "wireman-core",
 ]
 
 [[package]]
