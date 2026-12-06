@@ -159,7 +159,7 @@ You can download the latest wireman binary from the [releases page](https://gith
 
 1. After adding the protos in the config, start `wireman`. Key mappings are shown in the footer, press `?` for extended help and `Ctrl+c` to quit.
 
-2. The first page lists your grpc services and their methods. Navigate with `j`/`k` or `Ctrl+n`/`Ctrl+p`, select with `Enter`, then click `Tab`.
+2. The first page lists your grpc services and their methods. Navigate with `j`/`k` or `Ctrl+n`/`Ctrl+p`, select with `Enter`, then click `Tab`. Press `i` to see the comment of a service or method from the `.proto`.
 
 3. The second page is the message screen. Edit your request message and format it with `Ctrl+f`. The editor is vim-inspired, see [edtui](https://github.com/preiter93/edtui).
 

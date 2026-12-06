@@ -13,6 +13,7 @@ use crate::model::{
     configuration::ConfigurationModel, headers::HeadersModel, history::HistoryModel,
     reflection::ReflectionModel, MessagesModel, SelectionModel,
 };
+use crate::widgets::info::Info;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -36,6 +37,9 @@ pub struct AppContext {
     /// Holds the data for the help modal dialog. Only non-None
     /// if the help modal dialog is open.
     pub help: Option<HelpContext>,
+
+    /// The info dialog of the highlighted service and method, if open.
+    pub info: Option<Info>,
 
     /// Disable root key events. Disables keys such as
     /// quit when an editor is in insert mode.
@@ -135,6 +139,7 @@ impl AppContext {
             disable_root_events: false,
             notice: None,
             help: None,
+            info: None,
             selection,
             messages,
             headers,

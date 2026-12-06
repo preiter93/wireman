@@ -76,6 +76,13 @@ impl App {
             }
             _ => {
                 // Help modal dialog key events.
+                if self.ctx.info.is_some() {
+                    if matches!(event.code, KeyCode::Esc | KeyCode::Char('i')) {
+                        self.ctx.info = None;
+                    }
+                    return;
+                }
+
                 if let Some(help) = &mut self.ctx.help {
                     let ctrl = event.modifiers == KeyModifiers::CONTROL;
                     match event.code {

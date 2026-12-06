@@ -1,4 +1,5 @@
 use crate::widgets::help::{self, HelpGroup};
+use crate::widgets::info::Info;
 use crate::{
     context::{AppContext, SelectionTab},
     model::selection::SelectionMode,
@@ -23,6 +24,7 @@ pub enum MethodsSelectionEvents {
     UntoggleReflectionMode,
     EditConfig,
     ToggleMainSplit,
+    ShowInfo,
 }
 
 impl fmt::Display for MethodsSelectionEvents {
@@ -40,6 +42,7 @@ impl fmt::Display for MethodsSelectionEvents {
             MethodsSelectionEvents::UntoggleReflectionMode => "Untoggle Reflection Mode",
             MethodsSelectionEvents::EditConfig => "Edit Configuration",
             MethodsSelectionEvents::ToggleMainSplit => "Toggle main split",
+            MethodsSelectionEvents::ShowInfo => "Show info",
         };
         write!(f, "{display_str}")
     }
@@ -99,6 +102,15 @@ impl EventHandler for MethodsSelectionEventsHandler {
             MethodsSelectionEvents::EditConfig => {
                 ctx.configuration.borrow_mut().toggle();
             }
+            MethodsSelectionEvents::ShowInfo => {
+                let selection = ctx.selection.borrow();
+                let method = selection.selected_method();
+                let info = selection
+                    .selected_service()
+                    .map(|service| Info::new(&service, method.as_ref()));
+                drop(selection);
+                ctx.info = info;
+            }
             MethodsSelectionEvents::ToggleMainSplit => {
                 let mut ui = ctx.ui.borrow_mut();
                 ui.main_split = match ui.main_split {
@@ -112,10 +124,16 @@ impl EventHandler for MethodsSelectionEventsHandler {
     fn key_event_mappings(ctx: &Self::Context) -> Vec<(KeyEvent, MethodsSelectionEvents)> {
         let method_selected = ctx.selection.borrow().selected_method().is_some();
         let filter_active = ctx.selection.borrow_mut().methods_filter.is_some();
-        let mut map = vec![(
-            KeyEvent::alt(KeyCode::Char('s')),
-            MethodsSelectionEvents::ToggleMainSplit,
-        )];
+        let mut map = vec![
+            (
+                KeyEvent::alt(KeyCode::Char('s')),
+                MethodsSelectionEvents::ToggleMainSplit,
+            ),
+            (
+                KeyEvent::new(KeyCode::Char('i')),
+                MethodsSelectionEvents::ShowInfo,
+            ),
+        ];
         if method_selected {
             map.extend([
                 (
@@ -276,6 +294,7 @@ impl HelpGroup for MethodsSelectionEvents {
             | Self::GoToServices => help::NAVIGATION,
             Self::Search | Self::ClearSearch => help::SEARCH,
             Self::ToggleMainSplit => help::LAYOUT,
+            Self::ShowInfo => help::OTHER,
             Self::ToggleReflectionMode | Self::UntoggleReflectionMode | Self::EditConfig => {
                 help::OTHER
             }
