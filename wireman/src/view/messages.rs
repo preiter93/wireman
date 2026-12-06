@@ -89,7 +89,7 @@ impl Widget for MessagesPage<'_> {
             Direction::Horizontal => hint("L", "<A-l>"),
         };
         let title = match self.model.elapsed {
-            Some(elapsed) => format!(" Response ({key}) · {} ", format_elapsed(elapsed)),
+            Some(elapsed) => format!(" Response ({key}) [{}] ", format_elapsed(elapsed)),
             None => format!(" Response ({key}) "),
         };
 
