@@ -87,6 +87,7 @@ impl EventHandler for ServicesSelectionEventsHandler {
             }
             ServicesSelectionEvents::YankWebsiteLink => {
                 yank_to_clipboard("https://preiter93.github.io/wireman/");
+                ctx.notify("Copied to clipboard");
             }
             ServicesSelectionEvents::ToggleMainSplit => {
                 let mut ui = ctx.ui.borrow_mut();

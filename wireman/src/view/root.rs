@@ -110,6 +110,15 @@ impl Root<'_> {
     }
 
     fn render_footer(&self, area: Rect, buf: &mut Buffer) {
+        if let Some(notice) = self.ctx.notice() {
+            let theme = Theme::global();
+            Paragraph::new(format!("✓ {notice}"))
+                .style(theme.title.focused)
+                .alignment(Alignment::Center)
+                .render(area, buf);
+            return;
+        }
+
         let keys = match self.ctx.tab {
             Tab::Selection => SelectionPage::footer_keys(self.ctx.selection_tab),
             Tab::Messages => {

@@ -58,12 +58,15 @@ impl EventHandler for ResponseEventHandler {
             }
             ResponseEvents::CopyAsGrpCurl => {
                 ctx.messages.borrow_mut().yank_grpcurl();
+                ctx.notify("Copied to clipboard");
             }
             ResponseEvents::CopyAsWiremanCall => {
                 ctx.messages.borrow_mut().yank_wireman_call();
+                ctx.notify("Copied to clipboard");
             }
             ResponseEvents::CopyResponse => {
                 ctx.messages.borrow_mut().yank_response();
+                ctx.notify("Copied to clipboard");
             }
             ResponseEvents::IncreaseSize => {
                 ctx.messages.borrow_mut().request.decrease_window_size();
