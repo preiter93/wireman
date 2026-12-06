@@ -165,7 +165,7 @@ You can download the latest wireman binary from the [releases page](https://gith
 
 4. The third page is the config screen where you can edit the address or metadata. The bearer token can come from a script in your PATH, for example `$(getToken.sh)` (without the word 'Bearer', it is added automatically). Add headers with `Ctrl+a` and delete them with `Ctrl+d`.
 
-5. Back on the request page, click Enter to send the request and Esc to cancel it. Save it with `Ctrl+s` in one of the spots 1 to 5, and restore the default with `Ctrl+t`. Copy the request or response with `Y`, as a gRPCurl command with `Ctrl+y`, or as a shareable `wireman call` command with `Alt+y`.
+5. Back on the request page, click Enter to send the request and Esc to cancel it. Otherwise Esc goes back a page. Save it with `Ctrl+s` in one of the spots 1 to 5, and restore the default with `Ctrl+t`. Copy the request or response with `Y`, as a gRPCurl command with `Ctrl+y`, or as a shareable `wireman call` command with `Alt+y`.
 
 ### Command Line Flags
 
