@@ -28,6 +28,8 @@ pub struct Config {
     /// The ui config
     #[serde(default)]
     pub ui: UiConfig,
+    #[serde(default)]
+    pub keybindings: KeybindingsConfig,
     /// Optional TLS settings
     #[serde(default)]
     pub tls: TlsConfig,
@@ -256,18 +258,20 @@ impl LoggingConfig {
 pub struct UiConfig {
     /// The file path to the skin toml file.
     pub skin: Option<String>,
-    /// The keybindings of the editors, vim by default.
-    pub keymap: Option<Keymap>,
 }
 
 impl UiConfig {
     #[must_use]
     pub fn new(skin: Option<String>) -> Self {
-        Self { skin, keymap: None }
+        Self { skin }
     }
 }
 
-/// The keybindings of the editors.
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, PartialOrd)]
+pub struct KeybindingsConfig {
+    pub mode: Option<Keymap>,
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq, Eq, PartialOrd)]
 #[serde(rename_all = "lowercase")]
 pub enum Keymap {
@@ -326,7 +330,8 @@ mod test {
         custom_cert = "cert.pem"
         [ui]
         skin = "skin.toml"
-        keymap = "emacs"
+        [keybindings]
+        mode = "emacs"
         "#;
         let cfg = Config::deserialize_toml(data).unwrap();
         let expected = Config {
@@ -336,9 +341,9 @@ mod test {
             server: ServerConfig::new("http://localhost:50051", ""),
             logging: LoggingConfig::new(LogLevel::Debug, "/Users"),
             history: HistoryConfig::new("/Users/test", false, false),
-            ui: UiConfig {
-                skin: Some(String::from("skin.toml")),
-                keymap: Some(Keymap::Emacs),
+            ui: UiConfig::new(Some(String::from("skin.toml"))),
+            keybindings: KeybindingsConfig {
+                mode: Some(Keymap::Emacs),
             },
         };
         assert_eq!(cfg, expected);
@@ -354,6 +359,7 @@ mod test {
             logging: LoggingConfig::new(LogLevel::Debug, "/Users"),
             history: HistoryConfig::new("/Users/test", false, false),
             ui: UiConfig::new(Some(String::from("skin.toml"))),
+            keybindings: KeybindingsConfig::default(),
         };
         let expected = r#"includes = ["/Users/myworkspace"]
 files = ["api.proto", "internal.proto"]
@@ -374,6 +380,8 @@ directory = "/Users"
 [ui]
 skin = "skin.toml"
 
+[keybindings]
+
 [tls]
 "#;
         assert_eq!(cfg.serialize_toml().unwrap(), expected);
@@ -389,6 +397,7 @@ skin = "skin.toml"
             logging: LoggingConfig::default(),
             history: HistoryConfig::default(),
             ui: UiConfig::default(),
+            keybindings: KeybindingsConfig::default(),
         };
         let got = cfg.includes();
         let home = std::env::var("HOME").unwrap();

@@ -128,7 +128,7 @@ impl TextEditor {
         }
     }
 
-    /// Keeps an emacs editor in insert mode, the only mode its keys work in.
+    // Emacs keys only work in insert mode.
     fn keep_typing(&mut self) {
         if keymap::get() == Keymap::Emacs && !self.insert_mode() && !self.search_mode() {
             self.state.mode = EditorMode::Insert;
@@ -235,7 +235,6 @@ impl TextEditor {
     }
 }
 
-/// Returns the key handler of the editors for the keymap.
 fn event_handler() -> EditorEventHandler {
     match keymap::get() {
         Keymap::Vim => EditorEventHandler::vim_mode(),

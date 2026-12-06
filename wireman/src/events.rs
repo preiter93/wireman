@@ -46,7 +46,6 @@ impl InternalStream {
     }
 }
 
-/// Returns the key that opens the help. In emacs mode `?` types, so it's `F1`.
 fn help_key() -> KeyCode {
     match keymap::get() {
         Keymap::Vim => KeyCode::Char('?'),

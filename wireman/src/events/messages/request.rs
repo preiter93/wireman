@@ -153,7 +153,6 @@ impl EventHandler for RequestEventHandler {
             Direction::Horizontal => 'L',
         };
 
-        // In emacs mode Enter is a new line.
         let send_key = match keymap::get() {
             Keymap::Vim => KeyEvent::new(KeyCode::Enter),
             Keymap::Emacs => KeyEvent::alt(KeyCode::Enter),
