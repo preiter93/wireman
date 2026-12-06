@@ -5,7 +5,9 @@ use crate::widgets::editor::{pretty_format_json, yank_to_clipboard, ErrorKind, T
 use futures::channel::mpsc::{self, UnboundedReceiver, UnboundedSender};
 use futures::{self, Stream, StreamExt};
 use http::Uri;
-use luna_grpc::{describe, Client, Message, MethodDescriptor, Request, TlsConfig};
+use luna_grpc::{
+    describe, Client, Message, Metadata, MethodDescriptor, Request, ResponsePart, TlsConfig,
+};
 use ratatui::prelude::Rect;
 use std::{
     cell::RefCell,
@@ -177,6 +179,7 @@ impl MessagesModel {
         self.dispatch = true;
         self.elapsed = None;
         self.response_count = 0;
+        self.response.clear_metadata();
         if !self.is_client_streaming() {
             self.waiting_since = Some(Instant::now());
         }
@@ -314,7 +317,7 @@ impl MessagesModel {
     /// Yanks the response message.
     pub fn yank_response(&mut self) {
         if self.selected_method.is_some() {
-            let message = self.response.editor.get_text_raw();
+            let message = self.response.visible_editor().get_text_raw();
             yank_to_clipboard(&message);
         }
     }
@@ -372,45 +375,40 @@ pub(crate) async fn call(
     let responses = client.call(head, messages).await;
 
     responses
-        .filter_map(|response| {
-            let result = match response {
-                Ok(part) => part
-                    .into_message()
-                    .map(|message| unmarshal_message(&message)),
-                Err(err) => Some(RequestResult::error(err.into())),
-            };
-            futures::future::ready(result)
+        .map(|response| match response {
+            Ok(ResponsePart::Message(message)) => unmarshal_message(&message),
+            Ok(ResponsePart::Headers(headers)) => RequestResult::Headers(headers),
+            Ok(ResponsePart::Trailers(trailers)) => RequestResult::Trailers(trailers),
+            Err(err) => RequestResult::error(err.into()),
         })
         .boxed()
 }
 
-#[derive(Default, Clone)]
-pub struct RequestResult {
-    data: Option<String>,
-    error: Option<ErrorKind>,
+#[derive(Clone)]
+pub enum RequestResult {
+    Data(String),
+    Error(ErrorKind),
+    Headers(Metadata),
+    Trailers(Metadata),
 }
 unsafe impl Send for RequestResult {}
 
 impl RequestResult {
     pub fn data(data: String) -> Self {
-        Self {
-            data: Some(data),
-            error: None,
-        }
+        Self::Data(data)
     }
+
     pub fn error(error: ErrorKind) -> Self {
-        Self {
-            data: None,
-            error: Some(error),
-        }
+        Self::Error(error)
     }
+
     pub fn set(&self, editor: &mut TextEditor, append: bool) {
-        let text = match (&self.data, &self.error) {
-            (_, Some(error)) => error.string(),
-            (Some(data), None) => data.clone(),
-            (None, None) => return,
+        let (text, error) = match self {
+            Self::Data(data) => (data.clone(), None),
+            Self::Error(error) => (error.string(), Some(error.clone())),
+            Self::Headers(_) | Self::Trailers(_) => return,
         };
-        editor.set_error(self.error.clone());
+        editor.set_error(error);
 
         if append {
             editor.set_text_raw(&format!("{}\n\n{text}", editor.get_text_raw()));
@@ -476,6 +474,16 @@ pub struct ResponseModel {
     // The response text field
     pub editor: TextEditor,
 
+    /// The response headers and trailers as JSON
+    pub metadata: TextEditor,
+
+    /// Whether the metadata is shown instead of the messages
+    pub show_metadata: bool,
+
+    headers: Metadata,
+
+    trailers: Metadata,
+
     /// Hit-test area of the response editor
     pub content_area: Option<Rect>,
 }
@@ -485,8 +493,43 @@ impl ResponseModel {
     pub fn new() -> Self {
         Self {
             editor: TextEditor::new(),
+            metadata: TextEditor::new(),
+            show_metadata: false,
+            headers: Metadata::new(),
+            trailers: Metadata::new(),
             content_area: None,
         }
+    }
+
+    /// Returns the editor that is shown, the messages or the metadata.
+    pub fn visible_editor(&mut self) -> &mut TextEditor {
+        if self.show_metadata {
+            &mut self.metadata
+        } else {
+            &mut self.editor
+        }
+    }
+
+    pub fn set_headers(&mut self, headers: Metadata) {
+        self.headers = headers;
+        self.update_metadata();
+    }
+
+    pub fn set_trailers(&mut self, trailers: Metadata) {
+        self.trailers = trailers;
+        self.update_metadata();
+    }
+
+    pub fn clear_metadata(&mut self) {
+        self.headers = Metadata::new();
+        self.trailers = Metadata::new();
+        self.update_metadata();
+    }
+
+    fn update_metadata(&mut self) {
+        let json = serde_json::json!({ "headers": self.headers, "trailers": self.trailers });
+        let text = serde_json::to_string_pretty(&json).unwrap_or_default();
+        self.metadata.set_text_raw(&text);
     }
 
     /// Clears the response

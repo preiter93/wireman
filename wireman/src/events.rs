@@ -352,10 +352,20 @@ impl App {
         match data {
             InternalStreamData::Request(resp) => {
                 let mut messages = self.ctx.messages.borrow_mut();
-                messages.finish_waiting();
-                let append = messages.response_count > 0;
-                resp.set(&mut messages.response.editor, append);
-                messages.response_count += 1;
+                match resp {
+                    RequestResult::Headers(headers) => {
+                        messages.response.set_headers(headers.clone())
+                    }
+                    RequestResult::Trailers(trailers) => {
+                        messages.response.set_trailers(trailers.clone());
+                    }
+                    RequestResult::Data(_) | RequestResult::Error(_) => {
+                        messages.finish_waiting();
+                        let append = messages.response_count > 0;
+                        resp.set(&mut messages.response.editor, append);
+                        messages.response_count += 1;
+                    }
+                }
             }
             InternalStreamData::Reflection(desc) => match desc {
                 Ok(desc) => {

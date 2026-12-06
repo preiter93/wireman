@@ -46,6 +46,7 @@ impl MessagesPage<'_> {
             keys.push(("<C-t>", "Reset"));
         } else {
             keys.push((hint("Y", "<A-w>"), "Copy"));
+            keys.push((hint("M", "<A-m>"), "Metadata"));
         }
         if accepts_shortcuts {
             keys.push((hint("<C-e>", "<A-e>"), "Open in Editor"));
@@ -88,15 +89,20 @@ impl Widget for MessagesPage<'_> {
             Direction::Vertical => hint("J", "<A-j>"),
             Direction::Horizontal => hint("L", "<A-l>"),
         };
+        let name = if self.model.response.show_metadata {
+            "Metadata"
+        } else {
+            "Response"
+        };
         let title = match self.model.elapsed {
-            Some(elapsed) => format!(" Response ({key}) [{}] ", format_elapsed(elapsed)),
-            None => format!(" Response ({key}) "),
+            Some(elapsed) => format!(" {name} ({key}) [{}] ", format_elapsed(elapsed)),
+            None => format!(" {name} ({key}) "),
         };
 
         let editor = if self.tab == MessagesTab::Response {
-            view_selected(&mut self.model.response.editor, title)
+            view_selected(self.model.response.visible_editor(), title)
         } else {
-            view_unselected(&mut self.model.response.editor, title)
+            view_unselected(self.model.response.visible_editor(), title)
         };
 
         editor.render(response, buf);
@@ -122,8 +128,8 @@ impl Widget for MessagesPage<'_> {
                     self.model.request.editor.state.search_pattern(),
                 ),
                 MessagesTab::Response => (
-                    self.model.response.editor.state.mode,
-                    self.model.response.editor.state.search_pattern(),
+                    self.model.response.visible_editor().state.mode,
+                    self.model.response.visible_editor().state.search_pattern(),
                 ),
             };
 

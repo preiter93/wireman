@@ -17,6 +17,7 @@ pub enum ResponseEvents {
     IncreaseSize,
     DecreaseSize,
     ToggleMainSplit,
+    ToggleMetadata,
 }
 
 impl fmt::Display for ResponseEvents {
@@ -30,6 +31,7 @@ impl fmt::Display for ResponseEvents {
             ResponseEvents::IncreaseSize => "Increase Size",
             ResponseEvents::DecreaseSize => "Decrease Size",
             ResponseEvents::ToggleMainSplit => "Toggle main split",
+            ResponseEvents::ToggleMetadata => "Toggle Metadata",
         };
         write!(f, "{display_str}")
     }
@@ -81,6 +83,10 @@ impl EventHandler for ResponseEventHandler {
                     Direction::Horizontal => Direction::Vertical,
                 };
             }
+            ResponseEvents::ToggleMetadata => {
+                let mut messages = ctx.messages.borrow_mut();
+                messages.response.show_metadata = !messages.response.show_metadata;
+            }
         }
     }
 
@@ -125,6 +131,10 @@ impl EventHandler for ResponseEventHandler {
                     KeyEvent::alt(KeyCode::Char('s')),
                     ResponseEvents::ToggleMainSplit,
                 ),
+                (
+                    KeyEvent::shift(KeyCode::Char('M')),
+                    ResponseEvents::ToggleMetadata,
+                ),
             ]);
         }
         keymap::shortcuts(map)
@@ -135,19 +145,22 @@ impl EventHandler for ResponseEventHandler {
         ctx: &mut Self::Context,
         terminal: &mut Terminal<B>,
     ) {
-        let response = &mut ctx.messages.borrow_mut().response.editor;
+        let mut messages = ctx.messages.borrow_mut();
+        let response = messages.response.visible_editor();
         response.on_key(event.clone().into(), terminal);
         ctx.disable_root_events = !response.accepts_shortcuts();
     }
 
     fn pass_through_mouse_events(event: &MouseEvent, ctx: &mut Self::Context) {
-        let editor = &mut ctx.messages.borrow_mut().response.editor;
+        let mut messages = ctx.messages.borrow_mut();
+        let editor = messages.response.visible_editor();
         editor.on_mouse(*event);
         ctx.disable_root_events = !editor.accepts_shortcuts();
     }
 
     fn pass_through_paste_events(text: String, ctx: &mut Self::Context) {
-        let editor = &mut ctx.messages.borrow_mut().response.editor;
+        let mut messages = ctx.messages.borrow_mut();
+        let editor = messages.response.visible_editor();
         editor.on_paste(text);
     }
 }
