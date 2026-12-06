@@ -60,7 +60,11 @@ pub async fn run(
 }
 
 /// Prints an error and its causes to stderr.
-pub fn print_error(err: &dyn Error) {
+pub fn print_error(err: &(dyn Error + 'static)) {
+    if let Some(luna_grpc::Error::Status(status)) = err.downcast_ref::<luna_grpc::Error>() {
+        eprintln!("Error: {:?}: {}", status.code(), status.message());
+        return;
+    }
     eprintln!("Error: {err}");
 
     let mut source = err.source();
