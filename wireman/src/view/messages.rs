@@ -94,7 +94,8 @@ impl Widget for MessagesPage<'_> {
         if let Some(waiting_since) = self.model.waiting_since {
             let frames = elapsed_frames(waiting_since);
             let throbber = THROBBER[frames % THROBBER.len()];
-            let [_, middle, _] = Layout::vertical([Min(0), Length(1), Min(0)]).areas(response);
+            let inner = response.inner(Margin::new(1, 1));
+            let [_, middle, _] = Layout::vertical([Min(0), Length(1), Min(0)]).areas(inner);
             Line::from(format!("{throbber} Waiting for response"))
                 .style(theme.base.focused)
                 .centered()
