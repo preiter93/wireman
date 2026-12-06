@@ -343,7 +343,7 @@ pub fn view_unselected<S: Into<String>>(state: &mut EditorState, title: S) -> Ed
                 )
                 .line_numbers_style(theme.border.unfocused)
                 .hide_status_line()
-                .base(theme.base.unfocused)
+                .base(theme.base.focused)
                 .cursor_style(theme.base.unfocused)
                 .selection_style(theme.highlight.unfocused.reversed()),
         )
