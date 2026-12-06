@@ -122,6 +122,11 @@ impl TextEditor {
         self.state.mode == EditorMode::Normal
     }
 
+    /// Whether the page shortcuts are active while this editor is focused
+    pub fn accepts_shortcuts(&self) -> bool {
+        self.normal_mode()
+    }
+
     /// Whether the editor is in insert mode
     pub fn insert_mode(&self) -> bool {
         self.state.mode == EditorMode::Insert

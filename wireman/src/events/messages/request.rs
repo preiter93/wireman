@@ -243,14 +243,14 @@ impl EventHandler for RequestEventHandler {
     ) {
         let request = &mut ctx.messages.borrow_mut().request.editor;
         request.on_key(event.clone().into(), terminal);
-        ctx.disable_root_events = !request.normal_mode();
+        ctx.disable_root_events = !request.accepts_shortcuts();
     }
 
     fn pass_through_mouse_events(event: &MouseEvent, ctx: &mut Self::Context) {
         // Forward the mouse event to the request editor
         let editor = &mut ctx.messages.borrow_mut().request.editor;
         editor.on_mouse(*event);
-        ctx.disable_root_events = !editor.normal_mode();
+        ctx.disable_root_events = !editor.accepts_shortcuts();
     }
 
     fn pass_through_paste_events(text: String, ctx: &mut Self::Context) {

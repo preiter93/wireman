@@ -51,14 +51,14 @@ impl EventHandler for ConfigurationEventHandler {
     ) {
         if let Some(editor) = &mut ctx.configuration.borrow_mut().editor {
             editor.on_key(key_event.clone().into(), terminal);
-            ctx.disable_root_events = !editor.normal_mode();
+            ctx.disable_root_events = !editor.accepts_shortcuts();
         }
     }
 
     fn pass_through_mouse_events(event: &MouseEvent, ctx: &mut Self::Context) {
         if let Some(editor) = &mut ctx.configuration.borrow_mut().editor {
             editor.on_mouse(*event);
-            ctx.disable_root_events = !editor.normal_mode();
+            ctx.disable_root_events = !editor.accepts_shortcuts();
         }
     }
 

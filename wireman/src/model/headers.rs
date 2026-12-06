@@ -109,10 +109,10 @@ impl HeadersModel {
             HeadersTab::None => None,
         }
     }
-    /// Whether any editor is currently in insert mode
+    /// Whether the selected editor blocks the page shortcuts
     pub fn disabled_root_events(&self) -> bool {
         self.selected_editor()
-            .is_some_and(|editor| editor.state.mode != EditorMode::Normal)
+            .is_some_and(|editor| !editor.accepts_shortcuts())
     }
 
     /// Returns the editor mode
