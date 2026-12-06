@@ -188,7 +188,7 @@ impl EventHandler for HeadersEventHandler {
                     HeadersEvents::SaveHistory,
                 ),
                 (
-                    KeyEvent::ctrl(KeyCode::Char('q')),
+                    KeyEvent::ctrl(KeyCode::Char('l')),
                     HeadersEvents::ResetHistory,
                 ),
             ]);

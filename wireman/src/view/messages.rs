@@ -21,7 +21,7 @@ impl MessagesPage<'_> {
         if tab == MessagesTab::Request {
             keys.push(("⏎", "Request"));
             keys.push(("<C-s>", "Save"));
-            keys.push(("<C-q>", "Reset"));
+            keys.push(("<C-l>", "Reset"));
         } else {
             keys.push(("Y", "Copy"));
         }
