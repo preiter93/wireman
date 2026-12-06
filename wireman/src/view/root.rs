@@ -8,7 +8,7 @@ use crate::{
 };
 use ratatui::{
     prelude::*,
-    widgets::{Block, Clear, Paragraph, Tabs, Widget},
+    widgets::{Block, Clear, Paragraph, Widget},
 };
 use std::rc::Rc;
 use wireman_theme::Theme;
@@ -25,42 +25,48 @@ impl<'a> Root<'a> {
 impl Root<'_> {
     fn render_navbar(&self, area: Rect, buf: &mut Buffer) {
         let theme = Theme::global();
-        let [title, tabs] = layout(area, Direction::Horizontal, &[0, 31]);
         Block::new().style(theme.base.focused).render(area, buf);
 
-        let style = theme.base.unfocused.bold();
-        let highlight_style = theme.title.focused;
+        let titles = [" Methods ", " Headers ", " Call "];
+        let separator = "▶";
+        let width = titles
+            .iter()
+            .map(|title| title.chars().count())
+            .sum::<usize>()
+            + separator.chars().count() * (titles.len() - 1);
+        let width = u16::try_from(width).unwrap_or_default();
+        let [title, tabs] = layout(area, Direction::Horizontal, &[0, width]);
 
         Paragraph::new(Span::styled("WireMan", theme.highlight.focused).bold()).render(title, buf);
-        let titles = vec!["Endpoints", "Headers", "Request"];
-        Tabs::new(titles)
-            .style(style)
-            .highlight_style(highlight_style)
-            .select(self.ctx.tab.index())
-            .render(tabs, buf);
 
-        // Capture tab areas for hit-testing
-        let third = tabs.width / 3;
-        let rem = tabs.width % 3;
-        let r0 = Rect {
-            x: tabs.x,
-            y: tabs.y,
-            width: third,
-            height: tabs.height,
-        };
-        let r1 = Rect {
-            x: tabs.x + third,
-            y: tabs.y,
-            width: third,
-            height: tabs.height,
-        };
-        let r2 = Rect {
-            x: tabs.x + third * 2,
-            y: tabs.y,
-            width: third + rem,
-            height: tabs.height,
-        };
-        self.ctx.ui.borrow_mut().navbar_tabs = Some([r0, r1, r2]);
+        let mut spans = Vec::new();
+        let mut areas = [Rect::default(); 3];
+        let mut x = tabs.x;
+        for (index, title) in titles.iter().enumerate() {
+            if index > 0 {
+                let separator_style = if index - 1 == self.ctx.tab.index() {
+                    theme.title.focused
+                } else {
+                    theme.base.unfocused
+                };
+                spans.push(Span::styled(separator, separator_style));
+                x += u16::try_from(separator.chars().count()).unwrap_or_default();
+            }
+
+            let style = if index == self.ctx.tab.index() {
+                theme.title.focused.reversed()
+            } else {
+                theme.base.unfocused.bold()
+            };
+            spans.push(Span::styled(*title, style));
+
+            let title_width = u16::try_from(title.chars().count()).unwrap_or_default();
+            areas[index] = Rect::new(x, tabs.y, title_width, tabs.height);
+            x += title_width;
+        }
+
+        Line::from(spans).render(tabs, buf);
+        self.ctx.ui.borrow_mut().navbar_tabs = Some(areas);
     }
 
     fn render_info(&self, area: Rect, buf: &mut Buffer) {
