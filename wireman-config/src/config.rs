@@ -269,7 +269,8 @@ impl UiConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, PartialOrd)]
 pub struct KeybindingsConfig {
-    pub mode: Option<Keymap>,
+    #[serde(default)]
+    pub mode: Keymap,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq, Eq, PartialOrd)]
@@ -343,7 +344,7 @@ mod test {
             history: HistoryConfig::new("/Users/test", false, false),
             ui: UiConfig::new(Some(String::from("skin.toml"))),
             keybindings: KeybindingsConfig {
-                mode: Some(Keymap::Emacs),
+                mode: Keymap::Emacs,
             },
         };
         assert_eq!(cfg, expected);
@@ -381,6 +382,7 @@ directory = "/Users"
 skin = "skin.toml"
 
 [keybindings]
+mode = "vim"
 
 [tls]
 "#;
