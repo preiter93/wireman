@@ -1,4 +1,7 @@
-use crate::{context::AppContext, events::InternalStream, term::Term, view::root::Root};
+use crate::{
+    context::AppContext, events::InternalStream, term::Term, view::messages::THROBBER_INTERVAL,
+    view::root::Root,
+};
 use crossterm::event::{Event, EventStream};
 use futures::StreamExt;
 use std::error::Error;
@@ -74,6 +77,7 @@ impl App {
                      self.handle_internal_event(&event);
                  }
             }
+            () = tokio::time::sleep(THROBBER_INTERVAL), if self.ctx.messages.borrow().waiting_since.is_some() => {}
         };
         Ok(())
     }

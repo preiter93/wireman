@@ -216,6 +216,7 @@ impl App {
                     messages_model.handler = Some(handler);
                 }
                 (Err(err), _) | (_, Err(err)) => {
+                    messages_model.waiting_since = None;
                     messages_model.response.set_text(&err.string());
                     messages_model.response.set_error(err);
                 }
@@ -350,7 +351,9 @@ impl App {
     pub(crate) fn handle_internal_event(&mut self, data: &InternalStreamData) {
         match data {
             InternalStreamData::Request(resp) => {
-                resp.set(&mut self.ctx.messages.borrow_mut().response.editor);
+                let mut messages = self.ctx.messages.borrow_mut();
+                messages.waiting_since = None;
+                resp.set(&mut messages.response.editor);
             }
             InternalStreamData::Reflection(desc) => match desc {
                 Ok(desc) => {
@@ -367,6 +370,7 @@ impl App {
             InternalStreamData::Done => {
                 let mut messages = self.ctx.messages.borrow_mut();
                 messages.handler = None;
+                messages.waiting_since = None;
                 messages.clear_stream_session();
             }
         }
