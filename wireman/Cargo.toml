@@ -17,12 +17,12 @@ mcp = ["dep:luna_grpc_mcp"]
 
 [dependencies]
 
-luna_grpc = { package = "luna-grpc", version = "^0.1.0" }
+luna_grpc = { package = "luna-grpc", version = "0.0.1-alpha.2" }
 wireman_config = { package = "wireman-config", version = "^0.7.0" }
 wireman_logger = { package = "wireman-logger", version = "0.1" }
 wireman_theme = { package = "wireman-theme", version = "^0.3.4" }
 wireman_event_handler = { package = "wireman-event-handler", version = "^0.3.1" }
-luna_grpc_mcp = { package = "luna-grpc-mcp", version = "^0.1.0", optional = true }
+luna_grpc_mcp = { package = "luna-grpc-mcp", version = "0.0.1-alpha.2", optional = true }
 
 # tui-widget-list = { version = "0.15", path = "../../tui-widget-list" }
 tui-widget-list = { version = "0.15" }

@@ -1398,9 +1398,10 @@ dependencies = [
 
 [[package]]
 name = "luna-grpc"
-version = "0.1.0"
-source = "git+https://github.com/preiter93/luna-grpc#fe991dbb0cad5691d2c2ae3a95ff8374ede0f164"
+version = "0.0.1-alpha.2"
+source = "git+https://github.com/preiter93/luna-grpc#33f859cff2d30eb0973dc9899fc8cd4e143ae281"
 dependencies = [
+ "futures-util",
  "http",
  "prost",
  "prost-reflect",
@@ -1416,8 +1417,8 @@ dependencies = [
 
 [[package]]
 name = "luna-grpc-mcp"
-version = "0.1.0"
-source = "git+https://github.com/preiter93/luna-grpc#fe991dbb0cad5691d2c2ae3a95ff8374ede0f164"
+version = "0.0.1-alpha.2"
+source = "git+https://github.com/preiter93/luna-grpc#33f859cff2d30eb0973dc9899fc8cd4e143ae281"
 dependencies = [
  "futures",
  "luna-grpc",

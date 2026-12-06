@@ -367,9 +367,12 @@ pub(crate) async fn call(
     let responses = client.call(head, messages).await;
 
     responses
-        .map(|response| match response {
-            Ok(response) => unmarshal_message(&response.message),
-            Err(err) => RequestResult::error(err.into()),
+        .filter_map(|response| {
+            let result = match response {
+                Ok(part) => part.into_message().map(|message| unmarshal_message(&message)),
+                Err(err) => Some(RequestResult::error(err.into())),
+            };
+            futures::future::ready(result)
         })
         .boxed()
 }

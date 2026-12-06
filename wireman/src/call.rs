@@ -50,8 +50,10 @@ pub async fn run(
     let client = Client::new(&address, tls)?;
     let mut responses = client.send(request).await;
     while let Some(response) = responses.next().await {
-        let json = response?.message.to_json()?;
-        println!("{}", pretty_format_json(&json).unwrap_or(json));
+        if let Some(message) = response?.into_message() {
+            let json = message.to_json()?;
+            println!("{}", pretty_format_json(&json).unwrap_or(json));
+        }
     }
 
     Ok(())
