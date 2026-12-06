@@ -254,6 +254,13 @@ In the `wireman.toml` file config define you custom skin config:
 skin = "path_to_file/custom_skin.toml"
 ```
     
+A custom skin only needs the settings it changes, everything else comes from the default skin. For example, to use powerline arrows in the top bar (needs a Nerd Font):
+
+```toml
+[navbar]
+powerline = true
+```
+
 For a collection of pre-made themes, check out the [Wireman themes repository](https://github.com/preiter93/wireman/tree/main/wireman-theme/assets).
 
 ### Request History

@@ -97,7 +97,12 @@ impl Default for Editor {
 impl Theme {
     /// Initializes the `Theme` from a config.
     pub fn init(config: &Config) {
-        let skin = config
+        let default_skin = skin::Skin::default();
+        let mut theme = Theme::default();
+        theme.update_from_skin(&default_skin);
+
+        // A custom skin only overrides what it sets, and can use the default colors.
+        let custom_skin = config
             .skin
             .as_deref()
             .and_then(|skin_file| match skin::Skin::from_file(skin_file) {
@@ -108,11 +113,13 @@ impl Theme {
                     ));
                     None
                 }
-            })
-            .unwrap_or_default();
-
-        let mut theme = Theme::default();
-        theme.update_from_skin(&skin);
+            });
+        if let Some(mut custom_skin) = custom_skin {
+            for (name, color) in &default_skin.colors {
+                custom_skin.colors.entry(name.clone()).or_insert(*color);
+            }
+            theme.update_from_skin(&custom_skin);
+        }
 
         let _ = THEME.set(theme.clone());
     }

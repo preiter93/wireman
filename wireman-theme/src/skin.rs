@@ -101,15 +101,11 @@ impl Skin {
         // Footer
         if let Some(hide_footer) = self.footer.hide {
             theme.hide_footer = hide_footer;
-        } else {
-            theme.hide_footer = false;
         }
 
         // Status
         if let Some(hide_status) = self.status.hide {
             theme.hide_status = hide_status;
-        } else {
-            theme.hide_status = false;
         }
 
         // Editor
@@ -118,7 +114,9 @@ impl Skin {
         }
 
         // Navbar
-        theme.powerline = self.navbar.powerline.unwrap_or_default();
+        if let Some(powerline) = self.navbar.powerline {
+            theme.powerline = powerline;
+        }
     }
 }
 
