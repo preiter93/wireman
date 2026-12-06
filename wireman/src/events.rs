@@ -11,6 +11,7 @@ use crate::context::{AppContext, HelpContext, MessagesTab, SelectionTab, Tab};
 use crate::keymap;
 use crate::model::messages::{call, RequestResult};
 use crate::model::selection::SelectionMode;
+use crate::widgets::help::HelpGroup;
 use configuration::ConfigurationEventHandler;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use futures::{Stream, StreamExt};
@@ -75,11 +76,18 @@ impl App {
             }
             _ => {
                 // Help modal dialog key events.
-                if self.ctx.help.is_some() {
+                if let Some(help) = &mut self.ctx.help {
+                    let ctrl = event.modifiers == KeyModifiers::CONTROL;
                     match event.code {
                         code if code == KeyCode::Esc || code == help_key() => {
                             self.ctx.help = None;
                         }
+                        KeyCode::Down | KeyCode::Char('j') => help.scroll += 1,
+                        KeyCode::Char('n') if ctrl => help.scroll += 1,
+                        KeyCode::Up | KeyCode::Char('k') => {
+                            help.scroll = help.scroll.saturating_sub(1);
+                        }
+                        KeyCode::Char('p') if ctrl => help.scroll = help.scroll.saturating_sub(1),
                         _ => (),
                     }
                     return;
@@ -230,6 +238,15 @@ impl App {
     }
 
     pub(crate) fn handle_crossterm_mouse_event(&mut self, event: MouseEvent) {
+        if let Some(help) = &mut self.ctx.help {
+            match event.kind {
+                MouseEventKind::ScrollDown => help.scroll += 1,
+                MouseEventKind::ScrollUp => help.scroll = help.scroll.saturating_sub(1),
+                _ => {}
+            }
+            return;
+        }
+
         if self.ctx.configuration.borrow().toggled() {
             ConfigurationEventHandler::handle_mouse_event(&mut self.ctx, event);
             return;
@@ -391,9 +408,29 @@ impl App {
     fn toggle_help<E>(ctx: &mut AppContext, _: E)
     where
         E: EventHandler<Context = AppContext>,
-        E::Event: Display,
+        E::Event: Display + HelpGroup,
     {
-        let key_mappings = E::format_event_mappings_as_strings(ctx);
-        ctx.help = Some(HelpContext::new(key_mappings));
+        let mut groups: Vec<(&'static str, Vec<(String, String)>)> = Vec::new();
+        for (key, event) in E::key_event_mappings(ctx) {
+            let group = event.help_group();
+            let index = match groups.iter().position(|(name, _)| *name == group) {
+                Some(index) => index,
+                None => {
+                    groups.push((group, Vec::new()));
+                    groups.len() - 1
+                }
+            };
+
+            let description = event.to_string();
+            let entries = &mut groups[index].1;
+            match entries.iter_mut().find(|(_, known)| *known == description) {
+                Some((keys, _)) => {
+                    keys.push_str(", ");
+                    keys.push_str(&key.to_string());
+                }
+                None => entries.push((key.to_string(), description)),
+            }
+        }
+        ctx.help = Some(HelpContext::new(groups));
     }
 }

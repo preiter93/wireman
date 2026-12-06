@@ -1,3 +1,4 @@
+use crate::widgets::help::{self, HelpGroup};
 use crate::{
     context::{AppContext, SelectionTab},
     model::selection::SelectionMode,
@@ -260,6 +261,24 @@ impl EventHandler for MethodsSelectionEventsHandler {
                 }
             }
             _ => {}
+        }
+    }
+}
+
+impl HelpGroup for MethodsSelectionEvents {
+    fn help_group(&self) -> &'static str {
+        match self {
+            Self::Next
+            | Self::Prev
+            | Self::NextTab
+            | Self::Select
+            | Self::Unselect
+            | Self::GoToServices => help::NAVIGATION,
+            Self::Search | Self::ClearSearch => help::SEARCH,
+            Self::ToggleMainSplit => help::LAYOUT,
+            Self::ToggleReflectionMode | Self::UntoggleReflectionMode | Self::EditConfig => {
+                help::OTHER
+            }
         }
     }
 }

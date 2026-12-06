@@ -1,4 +1,5 @@
 use crate::keymap;
+use crate::widgets::help::{self, HelpGroup};
 use crate::{context::AppContext, model::headers::HeadersTab, widgets::editor::TextEditor};
 use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
 use edtui::EditorMode;
@@ -401,6 +402,29 @@ impl EventHandler for HeadersEventHandler {
                 }
             }
             // Do not forward mouse to editor here
+        }
+    }
+}
+
+impl HelpGroup for HeadersEvents {
+    fn help_group(&self) -> &'static str {
+        match self {
+            Self::NextTab
+            | Self::PrevTab
+            | Self::NextRow
+            | Self::PrevRow
+            | Self::NextCol
+            | Self::PrevCol
+            | Self::NextColForce
+            | Self::PrevColForce => help::NAVIGATION,
+            Self::NextAuth | Self::PrevAuth | Self::AddHeaders | Self::DelHeaders => help::HEADERS,
+            Self::SaveHistory
+            | Self::ResetHistory
+            | Self::LoadHistory1
+            | Self::LoadHistory2
+            | Self::LoadHistory3
+            | Self::LoadHistory4
+            | Self::LoadHistory5 => help::SAVED_REQUESTS,
         }
     }
 }

@@ -1,4 +1,5 @@
 use crate::keymap;
+use crate::widgets::help::{self, HelpGroup};
 use crate::{
     events::ServicesSelectionEventsHandler,
     model::{headers::HeadersTab, selection::SelectionMode},
@@ -26,6 +27,16 @@ impl std::fmt::Display for ReflectionDialogEvents {
             Self::Headers(events) => events.fmt(f),
             Self::Selection(events) => events.fmt(f),
             Self::Reflection(events) => events.fmt(f),
+        }
+    }
+}
+
+impl HelpGroup for ReflectionDialogEvents {
+    fn help_group(&self) -> &'static str {
+        match self {
+            Self::Headers(events) => events.help_group(),
+            Self::Selection(events) => events.help_group(),
+            Self::Reflection(_) => help::REQUEST,
         }
     }
 }

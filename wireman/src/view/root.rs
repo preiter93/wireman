@@ -162,8 +162,9 @@ impl Widget for Root<'_> {
             self.render_footer(footer, buf);
         }
 
-        if let Some(help_ctx) = &self.ctx.help {
+        if let Some(help_ctx) = &mut self.ctx.help {
             let popup_area = centered_rect(80, 70, area);
+            help_ctx.clamp_scroll(popup_area.height.saturating_sub(2) as usize);
             Clear.render(popup_area, buf);
             HelpDialog::new(help_ctx).render(popup_area, buf);
         }

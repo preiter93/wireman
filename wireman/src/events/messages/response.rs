@@ -1,5 +1,6 @@
 use crate::context::{AppContext, MessagesTab};
 use crate::keymap;
+use crate::widgets::help::{self, HelpGroup};
 use crossterm::event::MouseEvent;
 use ratatui::backend::Backend;
 use ratatui::layout::Direction;
@@ -162,5 +163,15 @@ impl EventHandler for ResponseEventHandler {
         let mut messages = ctx.messages.borrow_mut();
         let editor = messages.response.visible_editor();
         editor.on_paste(text);
+    }
+}
+
+impl HelpGroup for ResponseEvents {
+    fn help_group(&self) -> &'static str {
+        match self {
+            Self::PrevTab | Self::GoToRequest | Self::ToggleMetadata => help::NAVIGATION,
+            Self::CopyResponse | Self::CopyAsGrpCurl | Self::CopyAsWiremanCall => help::COPY,
+            Self::IncreaseSize | Self::DecreaseSize | Self::ToggleMainSplit => help::LAYOUT,
+        }
     }
 }

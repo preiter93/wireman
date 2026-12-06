@@ -1,3 +1,4 @@
+use crate::widgets::help::{self, HelpGroup};
 use crate::{
     context::{AppContext, SelectionTab},
     model::selection::SelectionMode,
@@ -247,6 +248,20 @@ impl EventHandler for ServicesSelectionEventsHandler {
                 }
             }
             _ => {}
+        }
+    }
+}
+
+impl HelpGroup for ServicesSelectionEvents {
+    fn help_group(&self) -> &'static str {
+        match self {
+            Self::Next | Self::Prev | Self::Select | Self::GoToMethods => help::NAVIGATION,
+            Self::Search | Self::ClearSearch => help::SEARCH,
+            Self::ToggleMainSplit => help::LAYOUT,
+            Self::ToggleReflectionMode
+            | Self::UntoggleReflectionMode
+            | Self::EditConfig
+            | Self::YankWebsiteLink => help::OTHER,
         }
     }
 }

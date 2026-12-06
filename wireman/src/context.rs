@@ -66,12 +66,13 @@ pub struct AppContext {
 }
 
 pub struct HelpContext {
-    pub(crate) key_mappings: Vec<(String, String)>,
+    pub(crate) groups: Vec<(&'static str, Vec<(String, String)>)>,
+    pub(crate) scroll: usize,
 }
 
 impl HelpContext {
-    pub fn new(key_mappings: Vec<(String, String)>) -> Self {
-        Self { key_mappings }
+    pub fn new(groups: Vec<(&'static str, Vec<(String, String)>)>) -> Self {
+        Self { groups, scroll: 0 }
     }
 }
 
