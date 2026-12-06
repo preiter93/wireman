@@ -21,6 +21,14 @@ pub const THROBBER_INTERVAL: Duration = Duration::from_millis(80);
 
 const THROBBER: [&str; 10] = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
+fn format_elapsed(elapsed: Duration) -> String {
+    if elapsed < Duration::from_secs(1) {
+        format!("{}ms", elapsed.as_millis())
+    } else {
+        format!("{:.1}s", elapsed.as_secs_f64())
+    }
+}
+
 fn elapsed_frames(since: Instant) -> usize {
     let frames = since.elapsed().as_millis() / THROBBER_INTERVAL.as_millis();
     usize::try_from(frames).unwrap_or_default()
@@ -80,7 +88,10 @@ impl Widget for MessagesPage<'_> {
             Direction::Vertical => hint("J", "<A-j>"),
             Direction::Horizontal => hint("L", "<A-l>"),
         };
-        let title = format!(" Response ({key}) ");
+        let title = match self.model.elapsed {
+            Some(elapsed) => format!(" Response ({key}) · {} ", format_elapsed(elapsed)),
+            None => format!(" Response ({key}) "),
+        };
 
         let editor = if self.tab == MessagesTab::Response {
             view_selected(&mut self.model.response.editor.state, title)
@@ -96,7 +107,8 @@ impl Widget for MessagesPage<'_> {
             let throbber = THROBBER[frames % THROBBER.len()];
             let inner = response.inner(Margin::new(1, 1));
             let [_, middle, _] = Layout::vertical([Min(0), Length(1), Min(0)]).areas(inner);
-            Line::from(format!("{throbber} Waiting for response"))
+            let elapsed = format_elapsed(waiting_since.elapsed());
+            Line::from(format!("{throbber} Waiting for response {elapsed}"))
                 .style(theme.base.focused)
                 .centered()
                 .render(middle, buf);

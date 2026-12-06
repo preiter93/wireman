@@ -7,7 +7,13 @@ use futures::{self, Stream, StreamExt};
 use http::Uri;
 use luna_grpc::{describe, Client, Message, MethodDescriptor, Request, TlsConfig};
 use ratatui::prelude::Rect;
-use std::{cell::RefCell, collections::HashMap, pin::Pin, rc::Rc, time::Instant};
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    pin::Pin,
+    rc::Rc,
+    time::{Duration, Instant},
+};
 use tokio::task::JoinHandle;
 use wireman_config::Config;
 
@@ -55,6 +61,9 @@ pub struct MessagesModel {
 
     /// When the request was sent, while it waits for its first response.
     pub waiting_since: Option<Instant>,
+
+    /// How long the last request took until its first response.
+    pub elapsed: Option<Duration>,
 }
 
 impl Default for MessagesModel {
@@ -91,6 +100,7 @@ impl MessagesModel {
             stream_tx: None,
             stream_count: 0,
             waiting_since: None,
+            elapsed: None,
         }
     }
 
@@ -161,11 +171,19 @@ impl MessagesModel {
             return;
         }
         self.dispatch = true;
+        self.elapsed = None;
         if !self.is_client_streaming() {
             self.waiting_since = Some(Instant::now());
         }
         self.response.editor.set_text_raw("");
         self.response.editor.set_error(None);
+    }
+
+    /// Stops waiting and remembers how long the request took.
+    pub fn finish_waiting(&mut self) {
+        if let Some(waiting_since) = self.waiting_since.take() {
+            self.elapsed = Some(waiting_since.elapsed());
+        }
     }
 
     /// This method should be called to abort a grpc request.

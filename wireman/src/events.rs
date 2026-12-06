@@ -352,7 +352,7 @@ impl App {
         match data {
             InternalStreamData::Request(resp) => {
                 let mut messages = self.ctx.messages.borrow_mut();
-                messages.waiting_since = None;
+                messages.finish_waiting();
                 resp.set(&mut messages.response.editor);
             }
             InternalStreamData::Reflection(desc) => match desc {
@@ -370,7 +370,7 @@ impl App {
             InternalStreamData::Done => {
                 let mut messages = self.ctx.messages.borrow_mut();
                 messages.handler = None;
-                messages.waiting_since = None;
+                messages.finish_waiting();
                 messages.clear_stream_session();
             }
         }
