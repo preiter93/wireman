@@ -1,5 +1,6 @@
 # VHS demo script for Wireman
-# Run `vhs tape/demo.tape`
+# Run `vhs tape/demo.tape` with the simple server on port 50051
+# and the streaming server on port 50052.
 # Generates tape/demo.gif
 
 Output "tape/demo.gif"
@@ -16,7 +17,7 @@ Set TypingSpeed 50ms
 Hide
 Type 'alias wireman="../target/debug/wireman"'
 Enter
-Type 'rm -rf history'
+Type 'rm -rf history && cp -r tape/demo-history history'
 Enter
 Type 'clear'
 Enter
@@ -36,7 +37,7 @@ Type '?'
 Sleep 0.8s
 Type '?'
 
-# selection navigation
+# select the greeter
 Sleep 0.2s
 Type 'j'
 Sleep 0.2s
@@ -65,17 +66,36 @@ Sleep 0.1s
 Enter
 Sleep 0.3s
 
-# edit the request
-Type '2'
-Sleep 0.1s
-Type 'hviwdi'
-Type 'Paul'
-Escape
-Enter
-Sleep 0.3s
-
-# highlight the response
+# show the response headers and trailers
 Type 'J'
-Sleep 0.1s
-Type 'Vjj'
-Sleep 0.3s
+Sleep 0.2s
+Type 'M'
+Sleep 0.6s
+Type 'M'
+Sleep 0.2s
+
+# back to the methods
+Escape
+Sleep 0.2s
+Escape
+Sleep 0.2s
+Type 'K'
+Sleep 0.2s
+Type 'jj'
+Sleep 0.2s
+Enter
+Sleep 0.2s
+Type 'jj'
+Sleep 0.2s
+Enter
+Sleep 0.2s
+Enter
+Sleep 0.2s
+Tab
+Sleep 0.2s
+Type 'K'
+Sleep 0.2s
+
+# stream the response
+Enter
+Sleep 5s
