@@ -132,8 +132,10 @@ impl EventHandler for HeadersEventHandler {
                 let method = ctx.messages.borrow().selected_method.clone();
                 if let Some(method) = method {
                     ctx.history.borrow_mut().delete(&method);
-                    ctx.messages.borrow_mut().request.load_template(&method);
-                    ctx.messages.borrow_mut().headers.borrow_mut().clear();
+                    let mut messages = ctx.messages.borrow_mut();
+                    messages.request.editor.state.capture();
+                    messages.request.load_template(&method);
+                    messages.headers.borrow_mut().clear();
                 }
             }
         }

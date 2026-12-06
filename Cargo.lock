@@ -664,9 +664,9 @@ dependencies = [
 
 [[package]]
 name = "edtui"
-version = "0.11.10"
+version = "0.11.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7086199cf54e4c1e17c6e107fe7f5d8a0af47164a2af0ac0e69a81f65a95b7d"
+checksum = "ae8344e7fe51b19a4b3ec76da780fda341aae99479b6585c68aa11343f65e143"
 dependencies = [
  "crossterm",
  "edit",

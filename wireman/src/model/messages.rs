@@ -349,6 +349,7 @@ impl MessagesModel {
 
     pub fn handle_history_reload(&mut self, index: usize) {
         self.history.borrow_mut().select(index);
+        self.request.editor.state.capture();
 
         let history = self.history.clone();
         let _ = history.borrow_mut().load(self);
