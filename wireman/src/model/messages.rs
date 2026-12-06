@@ -2,6 +2,7 @@
 use super::{headers::HeadersModel, history::HistoryModel};
 use crate::features::{grpcurl, wireman_call};
 use crate::widgets::editor::{pretty_format_json, yank_to_clipboard, ErrorKind, TextEditor};
+use edtui::Index2;
 use futures::channel::mpsc::{self, UnboundedReceiver, UnboundedSender};
 use futures::{self, Stream, StreamExt};
 use http::Uri;
@@ -412,6 +413,8 @@ impl RequestResult {
 
         if append {
             editor.set_text_raw(&format!("{}\n\n{text}", editor.get_text_raw()));
+            let last_row = editor.state.lines.len().saturating_sub(1);
+            editor.state.cursor = Index2::new(last_row, 0);
         } else {
             editor.set_text_raw(&text);
         }
