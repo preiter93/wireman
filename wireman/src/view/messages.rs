@@ -1,6 +1,7 @@
 #![allow(clippy::module_name_repetitions, clippy::cast_possible_truncation)]
 
 use crate::context::MessagesTab;
+use crate::keymap::hint;
 use crate::model::MessagesModel;
 use crate::view::history_tab::HistoryTabs;
 use crate::widgets::editor::{view_selected, view_unselected};
@@ -16,19 +17,22 @@ pub struct MessagesPage<'a> {
 }
 
 impl MessagesPage<'_> {
-    pub fn footer_keys(tab: MessagesTab, insert_mode: bool) -> Vec<(&'static str, &'static str)> {
+    pub fn footer_keys(
+        tab: MessagesTab,
+        accepts_shortcuts: bool,
+    ) -> Vec<(&'static str, &'static str)> {
         let mut keys = vec![];
         if tab == MessagesTab::Request {
-            keys.push(("⏎", "Request"));
-            keys.push(("<C-s>", "Save"));
+            keys.push((hint("⏎", "<A-⏎>"), "Request"));
+            keys.push((hint("<C-s>", "<C-x>"), "Save"));
             keys.push(("<C-l>", "Reset"));
         } else {
-            keys.push(("Y", "Copy"));
+            keys.push((hint("Y", "<A-w>"), "Copy"));
         }
-        if insert_mode {
-            keys.push(("Esc", "Normal"));
+        if accepts_shortcuts {
+            keys.push((hint("<C-e>", "<A-e>"), "Open in Editor"));
         } else {
-            keys.push(("<C-e>", "Open in Editor"));
+            keys.push((hint("Esc", "<C-g>"), hint("Normal", "Stop search")));
         }
         keys
     }
@@ -47,8 +51,8 @@ impl Widget for MessagesPage<'_> {
 
         // Request
         let key = match self.main_split {
-            Direction::Vertical => "K",
-            Direction::Horizontal => "H",
+            Direction::Vertical => hint("K", "<A-k>"),
+            Direction::Horizontal => hint("H", "<A-h>"),
         };
         let title = format!(" Request ({key}) ");
 
@@ -63,8 +67,8 @@ impl Widget for MessagesPage<'_> {
 
         // Request
         let key = match self.main_split {
-            Direction::Vertical => "J",
-            Direction::Horizontal => "L",
+            Direction::Vertical => hint("J", "<A-j>"),
+            Direction::Horizontal => hint("L", "<A-l>"),
         };
         let title = format!(" Response ({key}) ");
 

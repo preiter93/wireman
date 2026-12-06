@@ -12,6 +12,13 @@ pub fn get() -> Keymap {
     KEYMAP.get().copied().unwrap_or_default()
 }
 
+pub fn hint(vim: &'static str, emacs: &'static str) -> &'static str {
+    match get() {
+        Keymap::Vim => vim,
+        Keymap::Emacs => emacs,
+    }
+}
+
 pub fn shortcuts<E>(map: Vec<(KeyEvent, E)>) -> Vec<(KeyEvent, E)> {
     if get() == Keymap::Vim {
         return map;

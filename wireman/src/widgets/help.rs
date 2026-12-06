@@ -1,4 +1,5 @@
 use crate::context::HelpContext;
+use crate::keymap::hint;
 use ratatui::{
     prelude::{Buffer, Constraint, Rect},
     text::Line,
@@ -40,7 +41,7 @@ impl Widget for HelpDialog {
             ]));
         }
         rows.push(Row::new(vec![
-            Cell::from("?".to_string()).style(theme.title.focused),
+            Cell::from(hint("?", "F1")).style(theme.title.focused),
             Cell::from("Close help".to_string()).style(theme.base.focused),
         ]));
         rows.push(Row::new(vec![

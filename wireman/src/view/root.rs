@@ -112,10 +112,11 @@ impl Root<'_> {
     fn render_footer(&self, area: Rect, buf: &mut Buffer) {
         let keys = match self.ctx.tab {
             Tab::Selection => SelectionPage::footer_keys(self.ctx.selection_tab),
-            Tab::Messages => MessagesPage::footer_keys(
-                self.ctx.messages_tab,
-                self.ctx.messages.borrow().request.editor.insert_mode(),
-            ),
+            Tab::Messages => {
+                let messages = self.ctx.messages.borrow();
+                let accepts_shortcuts = messages.request.editor.accepts_shortcuts();
+                MessagesPage::footer_keys(self.ctx.messages_tab, accepts_shortcuts)
+            }
             Tab::Headers => HeadersPage::footer_keys(&self.ctx.headers.borrow()),
         };
         let spans = spans_from_keys(&keys);

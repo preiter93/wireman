@@ -1,5 +1,6 @@
 #![allow(clippy::cast_possible_truncation)]
 
+use crate::keymap::hint;
 use crate::model::selection::SelectionMode;
 use crate::model::SelectionModel;
 use crate::view::reflection_dialog::ReflectionDialog;
@@ -33,7 +34,7 @@ impl SelectionPage<'_> {
             keys.push(("Esc", "Unselect"));
         }
         keys.push(("/", "Search"));
-        keys.push(("?", "Show help"));
+        keys.push((hint("?", "F1"), "Show help"));
         keys
     }
 }

@@ -1,16 +1,18 @@
 use std::rc::Rc;
 
 use super::root::layout;
+use crate::keymap::{self, hint};
 use crate::model::headers::{AuthSelection, HeadersModel, HeadersTab};
 use crate::view::history_tab::HistoryTabs;
 use crate::widgets::editor::{view_single_selected, view_single_unselected};
 use crate::widgets::kv::KV;
-use edtui::{EditorMode, EditorState, EditorStatusLine};
+use edtui::{EditorState, EditorStatusLine};
 use ratatui::{
     prelude::*,
     widgets::{Block, StatefulWidget, Tabs, Widget},
 };
 use tui_widget_list::{ListBuilder, ListState, ListView};
+use wireman_config::config::Keymap;
 use wireman_theme::Theme;
 
 pub struct HeadersPage<'a> {
@@ -32,12 +34,17 @@ impl<'a> HeadersPage<'a> {
     }
 
     pub fn footer_keys(model: &HeadersModel) -> Vec<(&'static str, &'static str)> {
-        let mut keys = vec![("Tab", "Proceed"), ("j/k/h/l", "Navigate")];
-        if model.mode() == EditorMode::Insert {
-            keys.push(("Esc", "Normal"));
+        let mut keys = vec![
+            ("Tab", "Proceed"),
+            (hint("j/k/h/l", "<C-n>/<C-p>/←/→"), "Navigate"),
+        ];
+        if model.disabled_root_events() {
+            keys.push((hint("Esc", "<C-g>"), hint("Normal", "Stop search")));
         } else {
-            keys.push(("i", "Insert"));
-            keys.push(("<C-e>", "Open in Editor"));
+            if keymap::get() == Keymap::Vim {
+                keys.push(("i", "Insert"));
+            }
+            keys.push((hint("<C-e>", "<A-e>"), "Open in Editor"));
         }
 
         keys
@@ -223,7 +230,10 @@ impl Widget for Authentication {
         }
 
         let titles = if self.selected {
-            vec![" Bearer (H) ", " Basic (L) "]
+            vec![
+                hint(" Bearer (H) ", " Bearer (<A-h>) "),
+                hint(" Basic (L) ", " Basic (<A-l>) "),
+            ]
         } else {
             vec![" Bearer ", " Basic "]
         };
@@ -279,12 +289,12 @@ impl Widget for Metadata {
                 .constraints([Constraint::Length(1), Constraint::Length(1)])
                 .areas(text);
             Line::from(vec![
-                Span::from("<C-a>: ").style(theme.title.unfocused),
+                Span::from(hint("<C-a>: ", "<A-a>: ")).style(theme.title.unfocused),
                 Span::from("Add header").style(theme.base.unfocused),
             ])
             .render(add, buf);
             Line::from(vec![
-                Span::from("<C-d>: ").style(theme.title.unfocused),
+                Span::from(hint("<C-d>: ", "<A-x>: ")).style(theme.title.unfocused),
                 Span::from("Delete header").style(theme.base.unfocused),
             ])
             .render(del, buf);

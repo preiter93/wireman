@@ -1,4 +1,4 @@
-use edtui::{EditorMode, EditorStatusLine, EditorTheme, EditorView};
+use edtui::{EditorStatusLine, EditorTheme, EditorView};
 use ratatui::{
     layout::{Alignment, Layout},
     style::Stylize,
@@ -7,8 +7,10 @@ use ratatui::{
 };
 
 use crate::{
+    keymap::hint,
     model::configuration::{ConfigurationModel, Message},
     view::util::spans_from_keys,
+    widgets::editor::TextEditor,
 };
 
 pub struct ConfigurationDialog<'a> {
@@ -16,10 +18,10 @@ pub struct ConfigurationDialog<'a> {
 }
 
 impl ConfigurationDialog<'_> {
-    pub fn footer_keys(normal_mode: bool) -> Vec<(&'static str, &'static str)> {
-        let mut keys = vec![("Esc", "Quit"), ("<C-s>", "Save")];
-        if normal_mode {
-            keys.push(("<C-e>", "Open in Editor"));
+    pub fn footer_keys(accepts_shortcuts: bool) -> Vec<(&'static str, &'static str)> {
+        let mut keys = vec![("Esc", "Quit"), (hint("<C-s>", "<C-x>"), "Save")];
+        if accepts_shortcuts {
+            keys.push((hint("<C-e>", "<A-e>"), "Open in Editor"));
         }
         keys
     }
@@ -49,11 +51,11 @@ impl Widget for ConfigurationDialog<'_> {
         let [main, status, info_line] =
             Layout::vertical([Min(0), Length(1), Length(1)]).areas(inner_area);
 
-        let normal_mode = self
+        let accepts_shortcuts = self
             .model
             .editor
             .as_ref()
-            .is_some_and(|e| e.state.mode == EditorMode::Normal);
+            .is_some_and(TextEditor::accepts_shortcuts);
 
         if let Some(editor) = &mut self.model.editor {
             let view = EditorView::new(&mut editor.state).theme(
@@ -83,7 +85,7 @@ impl Widget for ConfigurationDialog<'_> {
             line.style(theme.base.unfocused).render(info_line, buf);
         };
 
-        let keys = Self::footer_keys(normal_mode);
+        let keys = Self::footer_keys(accepts_shortcuts);
         let spans = spans_from_keys(&keys);
         Paragraph::new(Line::from(spans))
             .style(theme.base.focused)

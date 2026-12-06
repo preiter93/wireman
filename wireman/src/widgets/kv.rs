@@ -1,3 +1,4 @@
+use crate::keymap::hint;
 use crate::widgets::editor::{view_single_selected, view_single_unselected};
 use edtui::EditorState;
 use ratatui::{prelude::*, widgets::Widget};
@@ -17,12 +18,12 @@ impl Widget for KV {
         let [left, right] = Layout::horizontal([Percentage(50), Percentage(50)]).areas(area);
 
         let key_title = if self.show_border_title {
-            String::from(" Key (H) ")
+            String::from(hint(" Key (H) ", " Key (<A-h>) "))
         } else {
             String::new()
         };
         let val_title = if self.show_border_title {
-            String::from(" Value (L) ")
+            String::from(hint(" Value (L) ", " Value (<A-l>) "))
         } else {
             String::new()
         };

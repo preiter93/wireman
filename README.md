@@ -142,6 +142,9 @@ You can download the latest wireman binary from the [releases page](https://gith
 
     # [ui]
     # skin = "$WIREMAN_CONFIG_DIR/skins/dracula.toml"  # Optional. Set a UI theme.
+
+    [keybindings]
+    mode = "vim"                               # Optional. "vim" or "emacs". Defaults to vim.
     ```
 
     Replace with the appropriate values for your project.
@@ -191,6 +194,7 @@ You can download the latest wireman binary from the [releases page](https://gith
 ## Navigation & Controls
 
 - **Vim-style navigation**: Navigate with vim-style keybindings, the arrow keys, or `Ctrl+n`/`Ctrl+p` in lists. Hit `?` to see what's available.
+- **Emacs keybindings**: Set `mode = "emacs"` in the `[keybindings]` section to edit with emacs keys. The editors are then always typing, so shortcuts move to keys like `Alt+Enter` to send, `Ctrl+x` to save and `F1` for help. The footer and `F1` show the rest.
 - **Mouse & system editor**: Wireman can also be operated with the mouse. And you can open your system editor with `Ctrl+e`.
 
 ## Advanced Features
