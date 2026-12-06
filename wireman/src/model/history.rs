@@ -56,20 +56,20 @@ impl HistoryModel {
         (1..=5).map(|i| self.history.exists(method, i)).collect()
     }
 
-    /// Saves a request message to history.
-    pub fn save(&self, messages: &MessagesModel) {
+    /// Saves a request message to history and returns whether it was saved.
+    pub fn save(&self, messages: &MessagesModel) -> bool {
         if self.disabled {
-            return;
+            return false;
         }
 
         let Some(method) = &messages.selected_method else {
             Logger::debug("history: no method selected");
-            return;
+            return false;
         };
 
         let Ok(message) = messages.request.editor.get_text_json() else {
             Logger::debug("history: failed to parse request");
-            return;
+            return false;
         };
 
         let address = messages.headers.borrow().address();
@@ -85,7 +85,9 @@ impl HistoryModel {
 
         if let Err(err) = self.history.save(method, self.save_spot, &request) {
             Logger::debug(err.to_string());
+            return false;
         }
+        true
     }
 
     /// Loads a request from history.

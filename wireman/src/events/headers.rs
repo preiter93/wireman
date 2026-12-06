@@ -121,8 +121,12 @@ impl EventHandler for HeadersEventHandler {
                 ctx.messages.borrow_mut().handle_history_reload(5);
             }
             HeadersEvents::SaveHistory => {
-                let history = &ctx.messages.borrow().history;
-                history.borrow_mut().save(&ctx.messages.borrow());
+                let messages = ctx.messages.borrow();
+                let saved = messages.history.borrow().save(&messages);
+                drop(messages);
+                if saved {
+                    ctx.notify("Request saved");
+                }
             }
             HeadersEvents::ResetHistory => {
                 let method = ctx.messages.borrow().selected_method.clone();

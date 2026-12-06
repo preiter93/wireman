@@ -1,4 +1,9 @@
-use std::{cell::RefCell, error::Error, rc::Rc};
+use std::{
+    cell::RefCell,
+    error::Error,
+    rc::Rc,
+    time::{Duration, Instant},
+};
 
 use luna_grpc::Schema;
 use ratatui::{layout::Direction, prelude::Rect};
@@ -36,6 +41,8 @@ pub struct AppContext {
     /// quit when an editor is in insert mode.
     pub disable_root_events: bool,
 
+    pub notice: Option<(&'static str, Instant)>,
+
     /// The model for the services and methods list
     pub selection: Rc<RefCell<SelectionModel>>,
 
@@ -68,7 +75,18 @@ impl HelpContext {
     }
 }
 
+const NOTICE_DURATION: Duration = Duration::from_secs(2);
+
 impl AppContext {
+    pub fn notify(&mut self, text: &'static str) {
+        self.notice = Some((text, Instant::now()));
+    }
+
+    pub fn notice(&self) -> Option<&'static str> {
+        let (text, since) = self.notice?;
+        (since.elapsed() < NOTICE_DURATION).then_some(text)
+    }
+
     pub fn new(env: &Config, config_file: Option<String>) -> Result<Self> {
         // The proto descriptor
         let descriptor = Schema::from_files(env.includes(), env.files())?;
@@ -114,6 +132,7 @@ impl AppContext {
             selection_tab: SelectionTab::default(),
             messages_tab: MessagesTab::default(),
             disable_root_events: false,
+            notice: None,
             help: None,
             selection,
             messages,

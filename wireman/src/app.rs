@@ -60,6 +60,10 @@ impl App {
         Ok(())
     }
 
+    fn is_animating(&self) -> bool {
+        self.ctx.messages.borrow().waiting_since.is_some() || self.ctx.notice().is_some()
+    }
+
     async fn handle_events(&mut self) -> Result<()> {
         select! {
             crossterm_event = self.crossterm_stream.next() => {
@@ -77,7 +81,7 @@ impl App {
                      self.handle_internal_event(&event);
                  }
             }
-            () = tokio::time::sleep(THROBBER_INTERVAL), if self.ctx.messages.borrow().waiting_since.is_some() => {}
+            () = tokio::time::sleep(THROBBER_INTERVAL), if self.is_animating() => {}
         };
         Ok(())
     }

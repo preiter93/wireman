@@ -96,19 +96,26 @@ impl EventHandler for RequestEventHandler {
             }
             RequestEvents::CopyAsGrpCurl => {
                 ctx.messages.borrow_mut().yank_grpcurl();
+                ctx.notify("Copied to clipboard");
             }
             RequestEvents::CopyAsWiremanCall => {
                 ctx.messages.borrow_mut().yank_wireman_call();
+                ctx.notify("Copied to clipboard");
             }
             RequestEvents::CopyRequest => {
                 ctx.messages.borrow_mut().yank_request();
+                ctx.notify("Copied to clipboard");
             }
             RequestEvents::FormatMessage => {
                 ctx.messages.borrow_mut().request.editor.format_json();
             }
             RequestEvents::SaveHistory => {
-                let history = &ctx.messages.borrow().history;
-                history.borrow_mut().save(&ctx.messages.borrow());
+                let messages = ctx.messages.borrow();
+                let saved = messages.history.borrow().save(&messages);
+                drop(messages);
+                if saved {
+                    ctx.notify("Request saved");
+                }
             }
             RequestEvents::ResetHistory => {
                 let method = ctx.messages.borrow().selected_method.clone();
