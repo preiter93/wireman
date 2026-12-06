@@ -189,7 +189,7 @@ impl EventHandler for RequestEventHandler {
                     RequestEvents::SaveHistory,
                 ),
                 (
-                    KeyEvent::ctrl(KeyCode::Char('l')),
+                    KeyEvent::ctrl(KeyCode::Char('t')),
                     RequestEvents::ResetHistory,
                 ),
                 (
