@@ -5,6 +5,7 @@ mod call;
 mod context;
 mod events;
 mod features;
+mod keymap;
 #[cfg(feature = "mcp")]
 mod mcp;
 mod model;
@@ -52,6 +53,7 @@ async fn main() -> Result<()> {
     match init_from_env(&args) {
         Ok((cfg, file)) => {
             Theme::init(&wireman_theme::Config::new(cfg.ui.skin.clone()));
+            keymap::init(cfg.ui.keymap.unwrap_or_default());
             App::run(cfg, file).await?;
         }
         Err(err) => {

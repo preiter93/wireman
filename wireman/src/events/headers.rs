@@ -1,3 +1,4 @@
+use crate::keymap;
 use crate::{context::AppContext, model::headers::HeadersTab, widgets::editor::TextEditor};
 use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
 use edtui::EditorMode;
@@ -242,7 +243,7 @@ impl EventHandler for HeadersEventHandler {
             )]);
         }
 
-        map
+        keymap::shortcuts(map)
     }
 
     fn pass_through_key_events<B: Backend>(

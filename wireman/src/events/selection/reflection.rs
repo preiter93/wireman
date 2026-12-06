@@ -1,3 +1,4 @@
+use crate::keymap;
 use crate::{
     events::ServicesSelectionEventsHandler,
     model::{headers::HeadersTab, selection::SelectionMode},
@@ -138,7 +139,7 @@ impl EventHandler for ReflectionDialogEventHandler {
             ]);
         }
 
-        map
+        keymap::shortcuts(map)
     }
 
     fn pass_through_key_events<B: Backend>(

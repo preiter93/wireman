@@ -1,4 +1,5 @@
 use crate::context::{AppContext, MessagesTab};
+use crate::keymap;
 use crossterm::event::MouseEvent;
 use ratatui::backend::Backend;
 use ratatui::layout::Direction;
@@ -122,7 +123,7 @@ impl EventHandler for ResponseEventHandler {
                 ),
             ]);
         }
-        map
+        keymap::shortcuts(map)
     }
 
     fn pass_through_key_events<B: Backend>(

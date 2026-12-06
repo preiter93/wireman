@@ -1,3 +1,4 @@
+use crate::keymap;
 use arboard::Clipboard;
 use crossterm::event::MouseEvent;
 use crossterm::event::{KeyCode, KeyEvent};
@@ -12,6 +13,7 @@ use ratatui::{
     widgets::{Block, Borders},
 };
 use std::sync::{Mutex, OnceLock};
+use wireman_config::config::Keymap;
 use wireman_logger::Logger;
 use wireman_theme::Theme;
 
@@ -46,25 +48,21 @@ impl TextEditor {
     pub fn new() -> Self {
         let mut state = EditorState::default();
         state.set_clipboard(get_clipboard());
-        Self {
+        let mut editor = Self {
             state,
-            handler: EditorEventHandler::default(),
+            handler: event_handler(),
             error: None,
             focus: false,
             single_line: false,
-        }
+        };
+        editor.keep_typing();
+        editor
     }
     /// Returns an empty single line editor
     pub fn single() -> Self {
-        let mut state = EditorState::default();
-        state.set_clipboard(get_clipboard());
-        Self {
-            state,
-            handler: EditorEventHandler::default(),
-            error: None,
-            focus: false,
-            single_line: true,
-        }
+        let mut editor = Self::new();
+        editor.single_line = true;
+        editor
     }
 
     pub fn clear(&mut self) {
@@ -124,7 +122,17 @@ impl TextEditor {
 
     /// Whether the page shortcuts are active while this editor is focused
     pub fn accepts_shortcuts(&self) -> bool {
-        self.normal_mode()
+        match keymap::get() {
+            Keymap::Vim => self.normal_mode(),
+            Keymap::Emacs => !self.search_mode(),
+        }
+    }
+
+    /// Keeps an emacs editor in insert mode, the only mode its keys work in.
+    fn keep_typing(&mut self) {
+        if keymap::get() == Keymap::Emacs && !self.insert_mode() && !self.search_mode() {
+            self.state.mode = EditorMode::Insert;
+        }
     }
 
     /// Whether the editor is in insert mode
@@ -191,9 +199,12 @@ impl TextEditor {
 
     /// Handle key events.
     pub fn on_key<B: Backend>(&mut self, key: KeyEvent, terminal: &mut Terminal<B>) {
+        self.keep_typing();
         match key.code {
-            KeyCode::Tab | KeyCode::BackTab if self.single_line && self.insert_mode() => {
-                SwitchMode(EditorMode::Normal).execute(&mut self.state);
+            KeyCode::Tab | KeyCode::BackTab if self.single_line => {
+                if keymap::get() == Keymap::Vim && self.insert_mode() {
+                    SwitchMode(EditorMode::Normal).execute(&mut self.state);
+                }
             }
             _ => {
                 self.handler.on_key_event(key, &mut self.state);
@@ -215,11 +226,20 @@ impl TextEditor {
     /// Handle mouse events.
     pub fn on_mouse(&mut self, event: MouseEvent) {
         self.handler.on_mouse_event(event, &mut self.state);
+        self.keep_typing();
     }
 
     /// Handle paste events.
     pub fn on_paste(&mut self, text: String) {
         self.handler.on_paste_event(text, &mut self.state);
+    }
+}
+
+/// Returns the key handler of the editors for the keymap.
+fn event_handler() -> EditorEventHandler {
+    match keymap::get() {
+        Keymap::Vim => EditorEventHandler::vim_mode(),
+        Keymap::Emacs => EditorEventHandler::emacs_mode(),
     }
 }
 

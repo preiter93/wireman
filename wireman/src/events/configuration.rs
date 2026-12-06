@@ -1,4 +1,5 @@
 use crate::context::AppContext;
+use crate::keymap;
 use crossterm::event::MouseEvent;
 use ratatui::backend::Backend;
 use ratatui::Terminal;
@@ -41,7 +42,7 @@ impl EventHandler for ConfigurationEventHandler {
                 ConfigurationEvents::SaveFile,
             )]);
         }
-        map
+        keymap::shortcuts(map)
     }
 
     fn pass_through_key_events<B: Backend>(

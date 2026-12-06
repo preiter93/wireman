@@ -256,13 +256,24 @@ impl LoggingConfig {
 pub struct UiConfig {
     /// The file path to the skin toml file.
     pub skin: Option<String>,
+    /// The keybindings of the editors, vim by default.
+    pub keymap: Option<Keymap>,
 }
 
 impl UiConfig {
     #[must_use]
     pub fn new(skin: Option<String>) -> Self {
-        Self { skin }
+        Self { skin, keymap: None }
     }
+}
+
+/// The keybindings of the editors.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq, Eq, PartialOrd)]
+#[serde(rename_all = "lowercase")]
+pub enum Keymap {
+    #[default]
+    Vim,
+    Emacs,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, PartialOrd)]
@@ -315,6 +326,7 @@ mod test {
         custom_cert = "cert.pem"
         [ui]
         skin = "skin.toml"
+        keymap = "emacs"
         "#;
         let cfg = Config::deserialize_toml(data).unwrap();
         let expected = Config {
@@ -324,7 +336,10 @@ mod test {
             server: ServerConfig::new("http://localhost:50051", ""),
             logging: LoggingConfig::new(LogLevel::Debug, "/Users"),
             history: HistoryConfig::new("/Users/test", false, false),
-            ui: UiConfig::new(Some(String::from("skin.toml"))),
+            ui: UiConfig {
+                skin: Some(String::from("skin.toml")),
+                keymap: Some(Keymap::Emacs),
+            },
         };
         assert_eq!(cfg, expected);
     }

@@ -8,6 +8,7 @@ use std::pin::Pin;
 
 use crate::app::App;
 use crate::context::{AppContext, HelpContext, MessagesTab, SelectionTab, Tab};
+use crate::keymap;
 use crate::model::messages::{call, RequestResult};
 use crate::model::selection::SelectionMode;
 use configuration::ConfigurationEventHandler;
@@ -19,6 +20,7 @@ use selection::reflection::ReflectionDialogEventHandler;
 pub(crate) use selection::services::ServicesSelectionEventsHandler;
 pub(crate) use selection::services_search::ServicesSearchEventsHandler;
 use tokio::sync::mpsc::{self, Receiver, Sender};
+use wireman_config::config::Keymap;
 use wireman_event_handler::EventHandler;
 use wireman_logger::Logger;
 
@@ -44,7 +46,13 @@ impl InternalStream {
     }
 }
 
-const HELP_KEY: KeyCode = KeyCode::Char('?');
+/// Returns the key that opens the help. In emacs mode `?` types, so it's `F1`.
+fn help_key() -> KeyCode {
+    match keymap::get() {
+        Keymap::Vim => KeyCode::Char('?'),
+        Keymap::Emacs => KeyCode::F(1),
+    }
+}
 
 /// Forwards every item of a stream to the internal channel, then signals completion.
 async fn drain_to(
@@ -70,7 +78,7 @@ impl App {
                 // Help modal dialog key events.
                 if self.ctx.help.is_some() {
                     match event.code {
-                        KeyCode::Esc | HELP_KEY => {
+                        code if code == KeyCode::Esc || code == help_key() => {
                             self.ctx.help = None;
                         }
                         _ => (),
@@ -113,7 +121,7 @@ impl App {
                                 event,
                                 &mut self.term,
                             );
-                            if event.code == HELP_KEY && !self.ctx.disable_root_events {
+                            if event.code == help_key() && !self.ctx.disable_root_events {
                                 Self::toggle_help(&mut self.ctx, ReflectionDialogEventHandler);
                             }
                         }
@@ -123,7 +131,7 @@ impl App {
                                 event,
                                 &mut self.term,
                             );
-                            if event.code == HELP_KEY && !self.ctx.disable_root_events {
+                            if event.code == help_key() && !self.ctx.disable_root_events {
                                 Self::toggle_help(&mut self.ctx, ServicesSelectionEventsHandler);
                             }
                         }
@@ -133,7 +141,7 @@ impl App {
                                 event,
                                 &mut self.term,
                             );
-                            if event.code == HELP_KEY && !self.ctx.disable_root_events {
+                            if event.code == help_key() && !self.ctx.disable_root_events {
                                 Self::toggle_help(&mut self.ctx, MethodsSelectionEventsHandler);
                             }
                         }
@@ -154,7 +162,7 @@ impl App {
                     },
                     Tab::Headers => {
                         HeadersEventHandler::handle_key_event(&mut self.ctx, event, &mut self.term);
-                        if event.code == HELP_KEY && !self.ctx.disable_root_events {
+                        if event.code == help_key() && !self.ctx.disable_root_events {
                             Self::toggle_help(&mut self.ctx, HeadersEventHandler);
                         }
                     }
@@ -165,7 +173,7 @@ impl App {
                                 event,
                                 &mut self.term,
                             );
-                            if event.code == HELP_KEY && !self.ctx.disable_root_events {
+                            if event.code == help_key() && !self.ctx.disable_root_events {
                                 Self::toggle_help(&mut self.ctx, RequestEventHandler);
                             }
                         }
@@ -175,7 +183,7 @@ impl App {
                                 event,
                                 &mut self.term,
                             );
-                            if event.code == HELP_KEY && !self.ctx.disable_root_events {
+                            if event.code == help_key() && !self.ctx.disable_root_events {
                                 Self::toggle_help(&mut self.ctx, ResponseEventHandler);
                             }
                         }

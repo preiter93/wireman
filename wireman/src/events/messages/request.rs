@@ -1,9 +1,11 @@
 use crate::context::{AppContext, MessagesTab};
+use crate::keymap;
 use crossterm::event::MouseEvent;
 use ratatui::backend::Backend;
 use ratatui::layout::Direction;
 use ratatui::Terminal;
 use std::fmt;
+use wireman_config::config::Keymap;
 use wireman_event_handler::{EventHandler, KeyCode, KeyEvent};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -151,11 +153,17 @@ impl EventHandler for RequestEventHandler {
             Direction::Horizontal => 'L',
         };
 
+        // In emacs mode Enter is a new line.
+        let send_key = match keymap::get() {
+            Keymap::Vim => KeyEvent::new(KeyCode::Enter),
+            Keymap::Emacs => KeyEvent::alt(KeyCode::Enter),
+        };
+
         let mut map = Vec::new();
         if !disabled_root_events {
             map.extend([
                 (KeyEvent::shift(KeyCode::BackTab), RequestEvents::PrevTab),
-                (KeyEvent::new(KeyCode::Enter), RequestEvents::MakeRequest),
+                (send_key, RequestEvents::MakeRequest),
                 (KeyEvent::new(KeyCode::Esc), RequestEvents::AbortRequest),
                 (
                     KeyEvent::shift(KeyCode::Char(go_to_response)),
@@ -227,7 +235,7 @@ impl EventHandler for RequestEventHandler {
                 ));
             }
         }
-        map
+        keymap::shortcuts(map)
     }
 
     fn pass_through_key_events<B: Backend>(
