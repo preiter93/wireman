@@ -203,7 +203,7 @@ You can download the latest wireman binary from the [releases page](https://gith
 
 To activate reflection mode, press `Ctrl+r` on the selection tab, enter the host and optinally the authentication headers and press `Enter`. To switch back press `Ctrl+r` again.
 
-![](https://raw.githubusercontent.com/preiter93/wireman/main/example/tape/reflection.gif?raw=true)
+[See it in action](https://raw.githubusercontent.com/preiter93/wireman/main/example/tape/reflection.gif?raw=true)
 
 ### Streaming
 

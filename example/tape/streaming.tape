@@ -24,7 +24,7 @@ Type "export WIREMAN_CONFIG_DIR=$PWD/configs/default"
 Enter
 Type "wireman"
 Enter
-Sleep 0.3s
+Sleep 1.0s
 Show
 
 # initialization
