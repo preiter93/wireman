@@ -58,9 +58,7 @@ brew install preiter93/wireman/wireman
 nix profile install github:preiter93/wireman
 ```
 
-Or try it without installing: `nix run github:preiter93/wireman`. In a NixOS or home-manager configuration, add `github:preiter93/wireman` as a flake input and use its `packages.${system}.default`.
-
-The flake supports Linux and Apple Silicon Macs; nixpkgs no longer supports Intel Macs, so use cargo or brew there.
+Or do: `nix run github:preiter93/wireman`.
 
 #### Install with X-CMD
 
@@ -180,14 +178,10 @@ You can download the latest wireman binary from the [releases page](https://gith
   Sets up wireman by creating a default configuration file.
 
 - **`call <METHOD>`**  
-  Sends one request without opening the TUI and prints the response as JSON. It uses the protos, default address, authentication header and TLS settings from the configuration.
+  Sends one request without opening the TUI. It uses the protos, default address, authentication header and TLS settings from the configuration.
   ```
   wireman call proto.Greeter.SayHello -a 'http://localhost:50051' -d '{"name": "wireman"}'
   ```
-  - `-d, --data <JSON>`: the request message, defaults to `{}`
-  - `-H, --header <"key: value">`: an additional header, can be repeated. Values like `$(getToken.sh)` are run as commands, like in the TUI.
-  - `-a, --address <ADDRESS>`: the server address, defaults to the address in the configuration
-
 - **`mcp`**  
   Runs an MCP server on stdin and stdout, so AI agents can list, describe and call your gRPC methods. See [AI Integration (MCP)](#ai-integration-mcp).
 
@@ -207,7 +201,7 @@ You can download the latest wireman binary from the [releases page](https://gith
 
 ### Server Reflection
 
-Wireman also supports server reflection of gRPC servers. To activate reflection mode, press `Ctrl+r` on the selection tab, enter the host along with optional authentication headers, and then press `Enter`. To switch back from reflection mode to file mode press `Ctrl+r` again.
+To activate reflection mode, press `Ctrl+r` on the selection tab, enter the host and optinally the authentication headers and press `Enter`. To switch back press `Ctrl+r` again.
 
 ![](https://raw.githubusercontent.com/preiter93/wireman/main/example/tape/reflection.gif?raw=true)
 
@@ -234,31 +228,26 @@ rpc EchoFeatures (stream EchoFeaturesReq) returns (stream EchoFeaturesResp) {}
 ```
 Wireman streams messages interactively, one at a time:
 
-- Edit the request message, then press `Enter` to send it and open the stream.
-- Edit again and press `Enter` to send the next message. Repeat as often as you like.
-- Press `Ctrl+d` to finish sending (half-close the stream). The server then sends its response(s).
+- Edit the request message, then press `Enter`.
+- Edit again and press `Enter` to send the next message.
+- Press `Ctrl+d` to finish sending (half-close the stream).
 - Press `Esc` to cancel the call at any point.
 
 For bidirectional endpoints, response messages are rendered live as they arrive while you keep sending. For client-side endpoints, the single response appears once you finish with `Ctrl+d`.
 
 ### External System Editor
 
-Wireman allows you to open the current editor content in your system's default editor (e.g., `export EDITOR=nvim`). When you're in normal mode on any input field, press `Ctrl+e` to open the content in your external editor. After saving and closing the external editor, the content will be updated in Wireman.
+To edito text you can use your system's default editor (e.g., `export EDITOR=nvim`). When you're in normal mode on any input field, press `Ctrl+e` to open it in an external editor.
 
 This feature was introduced in v0.2.13.
 
 ### Edit Configuration In-App
 
-You can manage your configuration directly within the app:
-
-- Navigate to the services page.
-- Press `Ctrl+e` to edit the configuration.
-- Save your changes with `Ctrl+s`.
-- Exit with `Esc`.
+You can manage your configuration directly within the app. On the services page, press `Ctrl+e` to edit the configuration and save your changes with `Ctrl+s`or exit with `Esc`.
 
 ### Custom Skins
 
-Wireman allows users to customize the appearance of the UI by adding custom skins. To do this, simply specify the desired skin file in the `wireman.toml` file config:
+In the `wireman.toml` file config define you custom skin config:
 
 ```toml
 [ui]
@@ -269,11 +258,9 @@ For a collection of pre-made themes, check out the [Wireman themes repository](h
 
 ### Request History
 
-Requests are saved as JSON files in the history directory. One file per method and save spot is saved. With `autosave` on (default), every send request is saved automatically.
+Requests are saved as JSON files in the history directory. With `autosave` on (default), every send request is saved automatically.
 
-The files are saved with `0600` permissions on Linux/MacOS so that only the user can read them.
-
-The authentication header is only saved when it is a command like `Bearer $(getToken.sh)`. It is not saved automatically otherwise to not by accident store secrets. To save everything anyway, set `unsafe_save_auth_header = true` in the `[history]` section.
+The authentication header is only saved when it is a command like `Bearer $(getToken.sh)`. It is not saved automatically to not by accident store secrets. To save everything anyway, set `unsafe_save_auth_header = true` in the `[history]` section of the config.
 
 ## Neovim Integration
 
@@ -281,50 +268,15 @@ Use Wireman in nvim with a floating terminal via [wireman.nvim](https://github.c
 
 ## AI Integration (MCP)
 
-`wireman mcp` lets AI agents like Claude Code use your gRPC services through the [Model Context Protocol](https://modelcontextprotocol.io). The agent starts wireman itself, so there is no server to run. For Claude Code:
+`wireman mcp` lets AI agents like Claude Code list, describe and call your gRPC methods through the [Model Context Protocol](https://modelcontextprotocol.io):
 ```
 claude mcp add wireman -- wireman mcp
 ```
-Add `--config <path>` after `mcp` to use a different configuration. Other agents take the same command (`wireman`) and arguments (`["mcp"]`) in their MCP settings.
-
-The agent gets five tools:
-- `list_services`: the services and their method names from your configuration (or from the server loaded with `reflect`). For one service, its methods with their comments and options
-- `describe_method`: a method's comment and options (like `google.api.http` or OpenAPI annotations), the JSON Schema of its request and response, and an example request
-- `call_method`: sends a request and returns the responses. It uses the address (or `http://localhost:50051`), authentication header and TLS settings from your configuration; the agent can pass another address.
-- `call_command`: returns the `wireman call` command for a request, with the same address and headers, without sending it, so you can run it yourself
-- `reflect`: loads the services of a server with server reflection, so the agent can use servers without proto files in your configuration. Until the session ends, the other tools use these services and that server by default.
-
-`call_method` sends real requests to your servers, so keep your agent's approval of tool calls turned on. Headers the agent passes are sent as given; only the authentication header from your configuration runs `$(…)` commands.
-
-The MCP server is part of the default build. To install wireman without it, use `cargo install wireman --no-default-features`.
 
 ## Troubleshooting
 
 Wireman logs important information and errors to assist in troubleshooting. By default, logs are stored in `$WIREMAN_CONFIG_DIR/wireman.log`.Make sure to check this log file if you encounter any unexpected behavior or errors while using the application.
 
 If you are unable to resolve the issue on your own or need further assistance, please don't hesitate to [open an issue](https://github.com/preiter93/wireman/issues).
-
-## Features
-
-- [x] Unary gRPC
-- [x] Set host address
-- [x] Set authentication headers
-- [x] Request History
-- [x] Defaults of repeated/nested fields
-- [x] Yank/Paste from clipboard
-- [x] Yank request as grpcurl command
-- [x] Vim like editor feeling
-- [x] Show loading indicator
-- [x] Metadata headers
-- [x] Provide installation help
-- [x] Custom themes
-- [x] Server reflection
-- [x] Edit config file in app
-- [x] Server side Streaming
-- [x] Client side Streaming
-- [x] Bidirectional Streaming
-- [x] Supports wayland
-- [x] Edit with system editor
-- [x] Mouse navigation
 
 [Deps.rs Badge]: https://deps.rs/repo/github/preiter93/wireman/status.svg?path=wireman&style=flat-square
