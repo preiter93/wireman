@@ -75,9 +75,9 @@ impl Widget for MessagesPage<'_> {
         let title = format!(" Request ({key}) ");
 
         let editor = if self.tab == MessagesTab::Request {
-            view_selected(&mut self.model.request.editor.state, title)
+            view_selected(&mut self.model.request.editor, title)
         } else {
-            view_unselected(&mut self.model.request.editor.state, title)
+            view_unselected(&mut self.model.request.editor, title)
         };
 
         editor.render(request, buf);
@@ -94,9 +94,9 @@ impl Widget for MessagesPage<'_> {
         };
 
         let editor = if self.tab == MessagesTab::Response {
-            view_selected(&mut self.model.response.editor.state, title)
+            view_selected(&mut self.model.response.editor, title)
         } else {
-            view_unselected(&mut self.model.response.editor.state, title)
+            view_unselected(&mut self.model.response.editor, title)
         };
 
         editor.render(response, buf);

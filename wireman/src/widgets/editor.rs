@@ -280,7 +280,13 @@ impl From<serde_json::Error> for ErrorKind {
 
 impl From<luna_grpc::error::Error> for ErrorKind {
     fn from(err: luna_grpc::error::Error) -> Self {
-        Self::default_error(err.to_string())
+        match err {
+            luna_grpc::error::Error::Status(status) => Self {
+                kind: format!("{:?}", status.code()),
+                msg: status.message().to_string(),
+            },
+            err => Self::default_error(err.to_string()),
+        }
     }
 }
 
@@ -293,14 +299,15 @@ pub fn pretty_format_json(input: &str) -> Result<String, ErrorKind> {
 }
 
 /// Returns the editors view when selected.
-pub fn view_selected<S: Into<String>>(state: &mut EditorState, title: S) -> EditorView<'_, '_> {
+pub fn view_selected<S: Into<String>>(editor: &mut TextEditor, title: S) -> EditorView<'_, '_> {
     let theme = Theme::global();
+    let text_style = text_style(editor);
     let line_numbers = match theme.editor.line_numbers {
         wireman_theme::LineNumbers::None => edtui::LineNumbers::None,
         wireman_theme::LineNumbers::Absolute => edtui::LineNumbers::Absolute,
         wireman_theme::LineNumbers::Relative => edtui::LineNumbers::Relative,
     };
-    EditorView::new(state)
+    EditorView::new(&mut editor.state)
         .theme(
             EditorTheme::default()
                 .block(
@@ -313,23 +320,33 @@ pub fn view_selected<S: Into<String>>(state: &mut EditorState, title: S) -> Edit
                         .title_alignment(Alignment::Center),
                 )
                 .line_numbers_style(theme.border.unfocused)
-                .base(theme.base.focused)
-                .cursor_style(theme.base.focused.reversed())
+                .base(text_style)
+                .cursor_style(text_style.reversed())
                 .selection_style(theme.highlight.focused.reversed())
                 .hide_status_line(),
         )
         .line_numbers(line_numbers)
 }
 
-/// Returns the editors view when unselected
-pub fn view_unselected<S: Into<String>>(state: &mut EditorState, title: S) -> EditorView<'_, '_> {
+fn text_style(editor: &TextEditor) -> Style {
     let theme = Theme::global();
+    if editor.error.is_some() {
+        theme.highlight.focused
+    } else {
+        theme.base.focused
+    }
+}
+
+/// Returns the editors view when unselected
+pub fn view_unselected<S: Into<String>>(editor: &mut TextEditor, title: S) -> EditorView<'_, '_> {
+    let theme = Theme::global();
+    let text_style = text_style(editor);
     let line_numbers = match theme.editor.line_numbers {
         wireman_theme::LineNumbers::None => edtui::LineNumbers::None,
         wireman_theme::LineNumbers::Absolute => edtui::LineNumbers::Absolute,
         wireman_theme::LineNumbers::Relative => edtui::LineNumbers::Relative,
     };
-    EditorView::new(state)
+    EditorView::new(&mut editor.state)
         .theme(
             EditorTheme::default()
                 .block(
@@ -343,8 +360,8 @@ pub fn view_unselected<S: Into<String>>(state: &mut EditorState, title: S) -> Ed
                 )
                 .line_numbers_style(theme.border.unfocused)
                 .hide_status_line()
-                .base(theme.base.focused)
-                .cursor_style(theme.base.focused)
+                .base(text_style)
+                .cursor_style(text_style)
                 .selection_style(theme.highlight.unfocused.reversed()),
         )
         .line_numbers(line_numbers)
