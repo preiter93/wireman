@@ -73,6 +73,8 @@ Type 'M'
 Sleep 0.6s
 Type 'M'
 Sleep 0.2s
+Type 'K'
+Sleep 0.3s
 
 # back to the methods
 Escape
@@ -92,8 +94,6 @@ Sleep 0.2s
 Enter
 Sleep 0.2s
 Tab
-Sleep 0.2s
-Type 'K'
 Sleep 0.2s
 
 # stream the response
