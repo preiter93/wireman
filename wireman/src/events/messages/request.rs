@@ -158,12 +158,18 @@ impl EventHandler for RequestEventHandler {
             Keymap::Emacs => KeyEvent::alt(KeyCode::Enter),
         };
 
+        let escape_event = if ctx.messages.borrow().handler.is_some() {
+            RequestEvents::AbortRequest
+        } else {
+            RequestEvents::PrevTab
+        };
+
         let mut map = Vec::new();
         if !disabled_root_events {
             map.extend([
                 (KeyEvent::shift(KeyCode::BackTab), RequestEvents::PrevTab),
                 (send_key, RequestEvents::MakeRequest),
-                (KeyEvent::new(KeyCode::Esc), RequestEvents::AbortRequest),
+                (KeyEvent::new(KeyCode::Esc), escape_event),
                 (
                     KeyEvent::shift(KeyCode::Char(go_to_response)),
                     RequestEvents::GoToResponse,

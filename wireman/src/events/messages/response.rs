@@ -93,6 +93,7 @@ impl EventHandler for ResponseEventHandler {
         if !disabled_root_events {
             map.extend([
                 (KeyEvent::shift(KeyCode::BackTab), ResponseEvents::PrevTab),
+                (KeyEvent::new(KeyCode::Esc), ResponseEvents::PrevTab),
                 (
                     KeyEvent::shift(KeyCode::Char(go_to_request)),
                     ResponseEvents::GoToRequest,

@@ -158,6 +158,7 @@ impl EventHandler for HeadersEventHandler {
             map.extend([
                 (KeyEvent::new(KeyCode::Tab), HeadersEvents::NextTab),
                 (KeyEvent::shift(KeyCode::BackTab), HeadersEvents::PrevTab),
+                (KeyEvent::new(KeyCode::Esc), HeadersEvents::PrevTab),
                 (KeyEvent::new(KeyCode::Down), HeadersEvents::NextRow),
                 (KeyEvent::new(KeyCode::Char('j')), HeadersEvents::NextRow),
                 (KeyEvent::ctrl(KeyCode::Char('n')), HeadersEvents::NextRow),
