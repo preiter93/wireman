@@ -154,19 +154,15 @@ You can download the latest wireman binary from the [releases page](https://gith
 
 ## Usage
 
-1. After adding the protos in the config, start `wireman`.
+1. After adding the protos in the config, start `wireman`. Key mappings are shown in the footer, press `?` for extended help and `Ctrl+c` to quit.
 
-2. Basic key mappings are displayed in the footer of each page. For extended help, press `?` and close with `?` or `Esc`. If you want to close the app entirely, type `Ctrl+c`.
- 
-3. The first page of Wireman will list your grpc services and their methods. You can navigate with `up`/`down` or `j`/`k`, select with `Enter` or unselect with `Esc`, then click `Tab`.
+2. The first page lists your grpc services and their methods. Navigate with `j`/`k`, select with `Enter`, then click `Tab`.
 
-4. The second page is the message screen. Edit your request message, you can format it with `Ctrl+f`. Then click tab. The navigation of the editor is vim-inspired: use `h`, `j`, `k`, `l` for motion, go into insert mode with `i`, and escape insert mode with `Esc`. For more details, refer to [edtui](https://github.com/preiter93/edtui).
+3. The second page is the message screen. Edit your request message and format it with `Ctrl+f`. The editor is vim-inspired, see [edtui](https://github.com/preiter93/edtui).
 
-5. The third page is the config screen where you can edit the address or metadata. Wireman allows for using bash scripts to get your tokens. Place the name of your script in the bearer token field, which must be in your PATH, between `$()`. For example, if you have a bash script named `getToken.sh` that prints the Bearer token `ey...`, you would use `$(getToken.sh)` (the script output should not include the word 'Bearer', as it is automatically added). Additional headers can be added with `Ctrl+a` and deleted with `Ctrl+d`. Go to the request page with Shift+Tab or click tab twice.
+4. The third page is the config screen where you can edit the address or metadata. The bearer token can come from a script in your PATH, for example `$(getToken.sh)` (without the word 'Bearer', it is added automatically). Add headers with `Ctrl+a` and delete them with `Ctrl+d`.
 
-6. Now you can make the request by clicking Enter. You can save it with `Ctrl+s`. Saved requests are stored in spots 1 to 5. Switch to a spot by clicking the respective number. You can restore the default request with `Ctrl+d`, which deletes the history. You can also cancel a request with Esc. Switch between request and response with `J/K`.To copy the request or response click `Y`. Or follow step 6.
-
-7. If you want to get the current request as a gRPCurl command, click `Ctrl+y` on the request tab, and it's copied to your clipboard. `Alt+y` copies it as a `wireman call` command instead, which you can share: commands like `$(getToken.sh)` stay unexpanded, and whoever runs it needs the protos in their own configuration.
+5. Back on the request page, click Enter to send the request and Esc to cancel it. Save it with `Ctrl+s` in one of the spots 1 to 5, and restore the default with `Ctrl+d`. Copy the request or response with `Y`, as a gRPCurl command with `Ctrl+y`, or as a shareable `wireman call` command with `Alt+y`.
 
 ### Command Line Flags
 
