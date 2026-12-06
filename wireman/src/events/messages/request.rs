@@ -8,7 +8,6 @@ use wireman_event_handler::{EventHandler, KeyCode, KeyEvent};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestEvents {
-    NextTab,
     PrevTab,
     MakeRequest,
     AbortRequest,
@@ -33,7 +32,6 @@ pub enum RequestEvents {
 impl fmt::Display for RequestEvents {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let display_str = match self {
-            RequestEvents::NextTab => "Next Page",
             RequestEvents::PrevTab => "Prev Page",
             RequestEvents::MakeRequest => "Make Request",
             RequestEvents::AbortRequest => "Abort Request",
@@ -73,9 +71,6 @@ impl EventHandler for RequestEventHandler {
 
     fn handle_event(event: &RequestEvents, ctx: &mut Self::Context) {
         match event {
-            RequestEvents::NextTab => {
-                ctx.tab = ctx.tab.next();
-            }
             RequestEvents::PrevTab => {
                 ctx.tab = ctx.tab.prev();
             }
@@ -159,7 +154,6 @@ impl EventHandler for RequestEventHandler {
         let mut map = Vec::new();
         if !disabled_root_events {
             map.extend([
-                (KeyEvent::new(KeyCode::Tab), RequestEvents::NextTab),
                 (KeyEvent::shift(KeyCode::BackTab), RequestEvents::PrevTab),
                 (KeyEvent::new(KeyCode::Enter), RequestEvents::MakeRequest),
                 (KeyEvent::new(KeyCode::Esc), RequestEvents::AbortRequest),
