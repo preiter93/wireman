@@ -29,6 +29,7 @@ pub struct Theme {
     pub editor: Editor,
     pub hide_footer: bool,
     pub hide_status: bool,
+    pub powerline: bool,
 }
 
 impl Theme {

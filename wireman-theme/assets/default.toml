@@ -54,3 +54,6 @@ hide = false
 
 [editor]
 line_numbers = "absolute"
+
+[navbar]
+powerline = false

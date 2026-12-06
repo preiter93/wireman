@@ -28,12 +28,12 @@ impl Root<'_> {
         Block::new().style(theme.base.focused).render(area, buf);
 
         let titles = [" Methods ", " Headers ", " Call "];
-        let separator = "▶";
         let width = titles
             .iter()
             .map(|title| title.chars().count())
             .sum::<usize>()
-            + separator.chars().count() * (titles.len() - 1);
+            + titles.len()
+            - 1;
         let width = u16::try_from(width).unwrap_or_default();
         let [title, tabs] = layout(area, Direction::Horizontal, &[0, width]);
 
@@ -44,13 +44,16 @@ impl Root<'_> {
         let mut x = tabs.x;
         for (index, title) in titles.iter().enumerate() {
             if index > 0 {
-                let separator_style = if index - 1 == self.ctx.tab.index() {
-                    theme.title.focused
+                let selected = self.ctx.tab.index();
+                let separator = if theme.powerline && index - 1 == selected {
+                    Span::styled("\u{e0b0}", theme.title.focused)
+                } else if theme.powerline && index == selected {
+                    Span::styled("\u{e0b0}", theme.title.focused.reversed())
                 } else {
-                    theme.base.unfocused
+                    Span::styled(" ", theme.base.unfocused)
                 };
-                spans.push(Span::styled(separator, separator_style));
-                x += u16::try_from(separator.chars().count()).unwrap_or_default();
+                spans.push(separator);
+                x += 1;
             }
 
             let style = if index == self.ctx.tab.index() {

@@ -24,6 +24,8 @@ pub struct Skin {
     #[serde(default)]
     pub editor: Editor,
     #[serde(default)]
+    pub navbar: Navbar,
+    #[serde(default)]
     pub layout: Layout,
 }
 
@@ -114,6 +116,9 @@ impl Skin {
         if let Some(line_numbers) = self.editor.line_numbers {
             theme.editor.line_numbers = line_numbers;
         }
+
+        // Navbar
+        theme.powerline = self.navbar.powerline.unwrap_or_default();
     }
 }
 
@@ -177,6 +182,11 @@ pub(crate) struct Footer {
 #[derive(Debug, Deserialize, Default)]
 pub(crate) struct Status {
     hide: Option<bool>,
+}
+
+#[derive(Debug, Deserialize, Default)]
+pub(crate) struct Navbar {
+    powerline: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, Default)]
