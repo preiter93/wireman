@@ -7,7 +7,7 @@ use futures::{self, Stream, StreamExt};
 use http::Uri;
 use luna_grpc::{describe, Client, Message, MethodDescriptor, Request, TlsConfig};
 use ratatui::prelude::Rect;
-use std::{cell::RefCell, collections::HashMap, pin::Pin, rc::Rc};
+use std::{cell::RefCell, collections::HashMap, pin::Pin, rc::Rc, time::Instant};
 use tokio::task::JoinHandle;
 use wireman_config::Config;
 
@@ -52,6 +52,9 @@ pub struct MessagesModel {
 
     /// Number of messages sent on the current client-side stream.
     pub stream_count: usize,
+
+    /// When the request was sent, while it waits for its first response.
+    pub waiting_since: Option<Instant>,
 }
 
 impl Default for MessagesModel {
@@ -87,6 +90,7 @@ impl MessagesModel {
             handler: None,
             stream_tx: None,
             stream_count: 0,
+            waiting_since: None,
         }
     }
 
@@ -157,13 +161,17 @@ impl MessagesModel {
             return;
         }
         self.dispatch = true;
-        self.response.editor.set_text_raw("Processing...");
+        if !self.is_client_streaming() {
+            self.waiting_since = Some(Instant::now());
+        }
+        self.response.editor.set_text_raw("");
         self.response.editor.set_error(None);
     }
 
     /// This method should be called to abort a grpc request.
     pub fn abort_request(&mut self) {
         self.clear_stream_session();
+        self.waiting_since = None;
         if let Some(handler) = self.handler.take() {
             handler.abort();
             self.response.editor.set_text_raw("User cancelled");
@@ -201,9 +209,8 @@ impl MessagesModel {
     /// Finishes an open stream (half-close), prompting the server response.
     pub fn finish_stream(&mut self) {
         if self.stream_tx.take().is_some() && !self.is_bidi_streaming() {
-            self.response
-                .editor
-                .set_text_raw("Finished sending. Waiting for response...");
+            self.waiting_since = Some(Instant::now());
+            self.response.editor.set_text_raw("");
             self.response.editor.set_error(None);
         }
     }

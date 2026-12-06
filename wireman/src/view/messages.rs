@@ -7,6 +7,7 @@ use crate::view::history_tab::HistoryTabs;
 use crate::widgets::editor::{view_selected, view_unselected};
 use edtui::{EditorMode, EditorStatusLine};
 use ratatui::prelude::*;
+use std::time::{Duration, Instant};
 
 /// The request and response tab
 pub struct MessagesPage<'a> {
@@ -14,6 +15,15 @@ pub struct MessagesPage<'a> {
     pub tab: MessagesTab,
     pub history_tabs_area: Option<&'a mut Option<[Rect; 5]>>,
     pub main_split: Direction,
+}
+
+pub const THROBBER_INTERVAL: Duration = Duration::from_millis(80);
+
+const THROBBER: [&str; 10] = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+
+fn elapsed_frames(since: Instant) -> usize {
+    let frames = since.elapsed().as_millis() / THROBBER_INTERVAL.as_millis();
+    usize::try_from(frames).unwrap_or_default()
 }
 
 impl MessagesPage<'_> {
@@ -80,6 +90,16 @@ impl Widget for MessagesPage<'_> {
 
         editor.render(response, buf);
         self.model.response.content_area = Some(response);
+
+        if let Some(waiting_since) = self.model.waiting_since {
+            let frames = elapsed_frames(waiting_since);
+            let throbber = THROBBER[frames % THROBBER.len()];
+            let [_, middle, _] = Layout::vertical([Min(0), Length(1), Min(0)]).areas(response);
+            Line::from(format!("{throbber} Waiting for response"))
+                .style(theme.base.focused)
+                .centered()
+                .render(middle, buf);
+        }
 
         // Status line
         if !theme.hide_status {
