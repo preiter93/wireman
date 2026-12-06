@@ -1399,7 +1399,8 @@ dependencies = [
 [[package]]
 name = "luna-grpc"
 version = "0.0.1-alpha.2"
-source = "git+https://github.com/preiter93/luna-grpc#33f859cff2d30eb0973dc9899fc8cd4e143ae281"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "acab8a0f752d95a1aa590e897243d8c8992522b6cf102180a8ec40173bca674a"
 dependencies = [
  "futures-util",
  "http",
@@ -1418,7 +1419,8 @@ dependencies = [
 [[package]]
 name = "luna-grpc-mcp"
 version = "0.0.1-alpha.2"
-source = "git+https://github.com/preiter93/luna-grpc#33f859cff2d30eb0973dc9899fc8cd4e143ae281"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ae390bb620190958434ede479dc4005edc050841348457a5c2a4e894729ea9a2"
 dependencies = [
  "futures",
  "luna-grpc",
@@ -3711,7 +3713,7 @@ checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
 
 [[package]]
 name = "wireman"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "arboard",
  "crossterm",
@@ -3735,7 +3737,7 @@ dependencies = [
 
 [[package]]
 name = "wireman-config"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "clap",
  "serde",
@@ -3764,7 +3766,7 @@ dependencies = [
 
 [[package]]
 name = "wireman-theme"
-version = "0.3.5"
+version = "0.4.0"
 dependencies = [
  "once_cell",
  "ratatui",

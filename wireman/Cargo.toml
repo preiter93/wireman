@@ -1,6 +1,6 @@
 [package]
 name = "wireman"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 authors = ["preiter <phil.reiter93@gmail.com>"]
 description = "A TUI based gRPC client"
@@ -18,9 +18,9 @@ mcp = ["dep:luna_grpc_mcp"]
 [dependencies]
 
 luna_grpc = { package = "luna-grpc", version = "0.0.1-alpha.2" }
-wireman_config = { package = "wireman-config", version = "^0.7.0" }
+wireman_config = { package = "wireman-config", version = "^0.8.0" }
 wireman_logger = { package = "wireman-logger", version = "0.1" }
-wireman_theme = { package = "wireman-theme", version = "^0.3.4" }
+wireman_theme = { package = "wireman-theme", version = "^0.4.0" }
 wireman_event_handler = { package = "wireman-event-handler", version = "^0.3.1" }
 luna_grpc_mcp = { package = "luna-grpc-mcp", version = "0.0.1-alpha.2", optional = true }
 

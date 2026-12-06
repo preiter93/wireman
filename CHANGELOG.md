@@ -1,3 +1,20 @@
+0.5.0 - 6 Dec 2026
+===================
+- feat: Emacs keybindings with `[keybindings] mode = "emacs"`
+- feat: A throbber and the request time while waiting for a response
+- feat: Server streams show every message and follow new ones as they arrive
+- feat: `M` shows the response headers and trailers
+- feat: `F2` shows the comments of a service or method and the fields of its request and response
+- feat: gRPC errors read as `Unimplemented: unknown service ...`
+- feat: Copying and saving are confirmed in the footer
+- feat: The help is grouped and scrollable
+- feat: The top bar shows the pages as steps (Methods, Headers, Call), with optional powerline arrows
+- feat: Custom skins only need the settings they change
+- feat: `Ctrl+n`/`Ctrl+p` navigate lists, `Esc` goes back a page and `u` undoes a reset
+- fix: Reset is now `Ctrl+t` instead of `Ctrl+q`
+- fix: Server reflection uses the TLS settings
+- chore: wireman builds on [luna-grpc](https://github.com/preiter93/luna-grpc) instead of wireman-core
+
 0.4.0 - 28 Nov 2026
 ===================
 - feat: `wireman call` sends one request without the TUI and prints the response as JSON
