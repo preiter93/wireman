@@ -89,8 +89,9 @@ files = [
     <h2 id="keyboard-or-mouse">Keyboard or Mouse</h2>
     <div class="section">
         <p>
-            Navigate with vim-style keybindings and hit <code>?</code> to see what's available. Prefer the mouse? That works too, and
-            <code>Ctrl+e</code> opens any field in your system editor.
+            Navigate with vim-style keybindings and hit <code>?</code> to see what's available. Prefer emacs? Set
+            <code>mode = 'emacs'</code> in the <code>[keybindings]</code> section, and <code>F1</code> shows the keys. Prefer the mouse?
+            That works too, and <code>Ctrl+e</code> opens any field in your system editor.
         </p>
     </div>
 
@@ -189,7 +190,11 @@ level = 'Debug'
 
 [ui]
 # Optional. Set a UI theme.
-skin = '$WIREMAN_CONFIG_DIR/skins/dracula.toml'"
+skin = '$WIREMAN_CONFIG_DIR/skins/dracula.toml'
+
+[keybindings]
+# Optional. 'vim' or 'emacs'. Defaults to vim.
+mode = 'vim'"
         />
         <p style="padding-top: 18px;">
             If you are interested in configuring wireman with your own theme, check out the custom
