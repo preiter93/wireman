@@ -4,14 +4,18 @@ option go_package = "./proto";
 
 package proto;
 
+// Greets people by their name.
 service Greeter {
+  // Returns a greeting for the given name.
   rpc SayHello (HelloReq) returns (HelloResp) {}
 }
-  
+
 message HelloReq {
+  // The name of the person to greet.
   string name = 1;
 }
-  
+
 message HelloResp {
+  // The greeting, for example "Hello John".
   string message = 1;
 }
