@@ -207,33 +207,9 @@ To activate reflection mode, press `Ctrl+r` on the selection tab, enter the host
 
 ### Streaming
 
-Wireman supports all four gRPC method types and detects the type automatically from the `.proto` definition.
+Wireman supports all four gRPC method types and detects the type automatically from the `.proto` definition. For server-side streaming, each response message is rendered as it arrives.
 
-#### Server-side streaming
-
-For an endpoint like:
-```proto
-rpc ListFeatures (ListFeaturesReq) returns (stream ListFeaturesResp) {}
-```
-Wireman detects that the endpoint is server-side streaming and renders each response message as it arrives.
-
-![](https://raw.githubusercontent.com/preiter93/wireman/main/example/tape/streaming.gif?raw=true)
-
-#### Client-side and bidirectional streaming
-
-For endpoints where the client sends a stream of messages:
-```proto
-rpc CollectFeatures (stream CollectFeaturesReq) returns (CollectFeaturesResp) {}
-rpc EchoFeatures (stream EchoFeaturesReq) returns (stream EchoFeaturesResp) {}
-```
-Wireman streams messages interactively, one at a time:
-
-- Edit the request message, then press `Enter`.
-- Edit again and press `Enter` to send the next message.
-- Press `Ctrl+d` to finish sending (half-close the stream).
-- Press `Esc` to cancel the call at any point.
-
-For bidirectional endpoints, response messages are rendered live as they arrive while you keep sending. For client-side endpoints, the single response appears once you finish with `Ctrl+d`.
+For client-side and bidirectional streaming, edit the request message and press `Enter` to send it, then edit and press `Enter` again for the next one. Press `Ctrl+d` to finish sending or `Esc` to cancel. Bidirectional responses are rendered live as they arrive, the client-side response once you finish with `Ctrl+d`.
 
 ### External System Editor
 
