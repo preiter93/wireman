@@ -132,13 +132,13 @@ impl EventHandler for ResponseEventHandler {
     ) {
         let response = &mut ctx.messages.borrow_mut().response.editor;
         response.on_key(event.clone().into(), terminal);
-        ctx.disable_root_events = !response.normal_mode();
+        ctx.disable_root_events = !response.accepts_shortcuts();
     }
 
     fn pass_through_mouse_events(event: &MouseEvent, ctx: &mut Self::Context) {
         let editor = &mut ctx.messages.borrow_mut().response.editor;
         editor.on_mouse(*event);
-        ctx.disable_root_events = !editor.normal_mode();
+        ctx.disable_root_events = !editor.accepts_shortcuts();
     }
 
     fn pass_through_paste_events(text: String, ctx: &mut Self::Context) {

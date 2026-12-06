@@ -151,13 +151,13 @@ impl EventHandler for ReflectionDialogEventHandler {
             HeadersTab::Addr => {
                 let input = &mut ctx.headers.borrow_mut().addr;
                 input.on_key(key_event.clone().into(), terminal);
-                ctx.disable_root_events = !(input.normal_mode());
+                ctx.disable_root_events = !input.accepts_shortcuts();
             }
             HeadersTab::Auth => {
                 let mut headers = ctx.headers.borrow_mut();
                 let input = headers.auth.selected_editor_mut();
                 input.on_key(key_event.clone().into(), terminal);
-                ctx.disable_root_events = !(input.normal_mode());
+                ctx.disable_root_events = !input.accepts_shortcuts();
             }
             HeadersTab::Meta | HeadersTab::None => (),
         }

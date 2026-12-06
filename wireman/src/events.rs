@@ -85,7 +85,7 @@ impl App {
                         .borrow()
                         .editor
                         .as_ref()
-                        .map(|e| e.normal_mode())
+                        .map(|e| e.accepts_shortcuts())
                         .unwrap_or(true);
 
                     match event.code {
