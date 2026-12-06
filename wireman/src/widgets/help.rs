@@ -28,6 +28,7 @@ impl HelpContext {
     fn columns(&self) -> [Vec<Group>; 2] {
         let general = vec![
             (hint("?", "F1").to_string(), String::from("Close help")),
+            (String::from("F2"), String::from("Show info")),
             (String::from("C-c"), String::from("Quit app")),
         ];
         let groups: Vec<Group> = self

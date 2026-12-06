@@ -1,5 +1,4 @@
 use crate::widgets::help::{self, HelpGroup};
-use crate::widgets::info::Info;
 use crate::{
     context::{AppContext, SelectionTab},
     model::selection::SelectionMode,
@@ -24,7 +23,6 @@ pub enum ServicesSelectionEvents {
     EditConfig,
     YankWebsiteLink,
     ToggleMainSplit,
-    ShowInfo,
 }
 
 impl fmt::Display for ServicesSelectionEvents {
@@ -41,7 +39,6 @@ impl fmt::Display for ServicesSelectionEvents {
             ServicesSelectionEvents::EditConfig => "Edit Configuration",
             ServicesSelectionEvents::YankWebsiteLink => "Yank website link",
             ServicesSelectionEvents::ToggleMainSplit => "Toggle main split",
-            ServicesSelectionEvents::ShowInfo => "Show info",
         };
         write!(f, "{display_str}")
     }
@@ -93,15 +90,6 @@ impl EventHandler for ServicesSelectionEventsHandler {
                 yank_to_clipboard("https://preiter93.github.io/wireman/");
                 ctx.notify("Copied to clipboard");
             }
-            ServicesSelectionEvents::ShowInfo => {
-                let selection = ctx.selection.borrow();
-                let method = None;
-                let info = selection
-                    .selected_service()
-                    .map(|service| Info::new(&service, method.as_ref()));
-                drop(selection);
-                ctx.info = info;
-            }
             ServicesSelectionEvents::ToggleMainSplit => {
                 let mut ui = ctx.ui.borrow_mut();
                 ui.main_split = match ui.main_split {
@@ -148,10 +136,6 @@ impl EventHandler for ServicesSelectionEventsHandler {
             (
                 KeyEvent::alt(KeyCode::Char('s')),
                 ServicesSelectionEvents::ToggleMainSplit,
-            ),
-            (
-                KeyEvent::new(KeyCode::Char('i')),
-                ServicesSelectionEvents::ShowInfo,
             ),
         ]);
         if ctx.selection.borrow().selection_mode == SelectionMode::File {
@@ -274,7 +258,6 @@ impl HelpGroup for ServicesSelectionEvents {
             Self::Next | Self::Prev | Self::Select | Self::GoToMethods => help::NAVIGATION,
             Self::Search | Self::ClearSearch => help::SEARCH,
             Self::ToggleMainSplit => help::LAYOUT,
-            Self::ShowInfo => help::OTHER,
             Self::ToggleReflectionMode
             | Self::UntoggleReflectionMode
             | Self::EditConfig

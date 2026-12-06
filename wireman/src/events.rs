@@ -12,6 +12,7 @@ use crate::keymap;
 use crate::model::messages::{call, RequestResult};
 use crate::model::selection::SelectionMode;
 use crate::widgets::help::HelpGroup;
+use crate::widgets::info::Info;
 use configuration::ConfigurationEventHandler;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use futures::{Stream, StreamExt};
@@ -76,10 +77,23 @@ impl App {
             }
             _ => {
                 // Help modal dialog key events.
-                if self.ctx.info.is_some() {
-                    if matches!(event.code, KeyCode::Esc | KeyCode::Char('i')) {
-                        self.ctx.info = None;
+                if let Some(info) = &mut self.ctx.info {
+                    let ctrl = event.modifiers == KeyModifiers::CONTROL;
+                    match event.code {
+                        KeyCode::Esc | KeyCode::F(2) => self.ctx.info = None,
+                        KeyCode::Down | KeyCode::Char('j') => info.scroll += 1,
+                        KeyCode::Char('n') if ctrl => info.scroll += 1,
+                        KeyCode::Up | KeyCode::Char('k') => {
+                            info.scroll = info.scroll.saturating_sub(1)
+                        }
+                        KeyCode::Char('p') if ctrl => info.scroll = info.scroll.saturating_sub(1),
+                        _ => (),
                     }
+                    return;
+                }
+
+                if event.code == KeyCode::F(2) && self.ctx.help.is_none() {
+                    self.ctx.info = self.current_info();
                     return;
                 }
 
@@ -245,6 +259,15 @@ impl App {
     }
 
     pub(crate) fn handle_crossterm_mouse_event(&mut self, event: MouseEvent) {
+        if let Some(info) = &mut self.ctx.info {
+            match event.kind {
+                MouseEventKind::ScrollDown => info.scroll += 1,
+                MouseEventKind::ScrollUp => info.scroll = info.scroll.saturating_sub(1),
+                _ => {}
+            }
+            return;
+        }
+
         if let Some(help) = &mut self.ctx.help {
             match event.kind {
                 MouseEventKind::ScrollDown => help.scroll += 1,
@@ -410,6 +433,21 @@ impl App {
                 messages.clear_stream_session();
             }
         }
+    }
+
+    /// Returns the info of the method being worked on, or of the highlighted
+    /// service on the methods page.
+    fn current_info(&self) -> Option<Info> {
+        if self.ctx.tab == Tab::Selection {
+            let selection = self.ctx.selection.borrow();
+            let method = selection.selected_method();
+            return selection
+                .selected_service()
+                .map(|service| Info::new(&service, method.as_ref()));
+        }
+
+        let method = self.ctx.messages.borrow().selected_method.clone()?;
+        Some(Info::new(method.parent_service(), Some(&method)))
     }
 
     fn toggle_help<E>(ctx: &mut AppContext, _: E)

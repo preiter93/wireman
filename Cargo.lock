@@ -3720,6 +3720,7 @@ dependencies = [
  "http",
  "luna-grpc",
  "luna-grpc-mcp",
+ "prost-reflect",
  "ratatui",
  "serde",
  "serde_json",

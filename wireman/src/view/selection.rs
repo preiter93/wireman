@@ -34,7 +34,7 @@ impl SelectionPage<'_> {
             keys.push(("Esc", "Unselect"));
         }
         keys.push(("/", "Search"));
-        keys.push(("i", "Info"));
+        keys.push(("F2", "Info"));
         keys.push((hint("?", "F1"), "Show help"));
         keys
     }

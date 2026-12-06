@@ -162,8 +162,9 @@ impl Widget for Root<'_> {
             self.render_footer(footer, buf);
         }
 
-        if let Some(info) = &self.ctx.info {
+        if let Some(info) = &mut self.ctx.info {
             let popup_area = info.area(area);
+            info.clamp_scroll(popup_area);
             Clear.render(popup_area, buf);
             info.clone().render(popup_area, buf);
         }
