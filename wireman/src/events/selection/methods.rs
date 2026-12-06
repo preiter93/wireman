@@ -174,9 +174,17 @@ impl EventHandler for MethodsSelectionEventsHandler {
                 KeyEvent::new(KeyCode::Char('j')),
                 MethodsSelectionEvents::Next,
             ),
+            (
+                KeyEvent::ctrl(KeyCode::Char('n')),
+                MethodsSelectionEvents::Next,
+            ),
             (KeyEvent::new(KeyCode::Up), MethodsSelectionEvents::Prev),
             (
                 KeyEvent::new(KeyCode::Char('k')),
+                MethodsSelectionEvents::Prev,
+            ),
+            (
+                KeyEvent::ctrl(KeyCode::Char('p')),
                 MethodsSelectionEvents::Prev,
             ),
             (

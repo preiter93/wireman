@@ -105,9 +105,17 @@ impl EventHandler for ServicesSelectionEventsHandler {
                 KeyEvent::new(KeyCode::Char('j')),
                 ServicesSelectionEvents::Next,
             ),
+            (
+                KeyEvent::ctrl(KeyCode::Char('n')),
+                ServicesSelectionEvents::Next,
+            ),
             (KeyEvent::new(KeyCode::Up), ServicesSelectionEvents::Prev),
             (
                 KeyEvent::new(KeyCode::Char('k')),
+                ServicesSelectionEvents::Prev,
+            ),
+            (
+                KeyEvent::ctrl(KeyCode::Char('p')),
                 ServicesSelectionEvents::Prev,
             ),
             (KeyEvent::new(KeyCode::Tab), ServicesSelectionEvents::Select),

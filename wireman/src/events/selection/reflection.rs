@@ -107,6 +107,10 @@ impl EventHandler for ReflectionDialogEventHandler {
                     KeyEvent::new(KeyCode::Char('j')),
                     ReflectionDialogEvents::Headers(HeadersEvents::NextRow),
                 ),
+                (
+                    KeyEvent::ctrl(KeyCode::Char('n')),
+                    ReflectionDialogEvents::Headers(HeadersEvents::NextRow),
+                ),
             ]);
         }
         if !disabled_root_events && selected_tab == HeadersTab::Auth {
@@ -117,6 +121,10 @@ impl EventHandler for ReflectionDialogEventHandler {
                 ),
                 (
                     KeyEvent::new(KeyCode::Char('k')),
+                    ReflectionDialogEvents::Headers(HeadersEvents::PrevRow),
+                ),
+                (
+                    KeyEvent::ctrl(KeyCode::Char('p')),
                     ReflectionDialogEvents::Headers(HeadersEvents::PrevRow),
                 ),
                 (

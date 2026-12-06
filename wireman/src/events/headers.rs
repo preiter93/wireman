@@ -159,9 +159,11 @@ impl EventHandler for HeadersEventHandler {
                 (KeyEvent::shift(KeyCode::BackTab), HeadersEvents::PrevTab),
                 (KeyEvent::new(KeyCode::Down), HeadersEvents::NextRow),
                 (KeyEvent::new(KeyCode::Char('j')), HeadersEvents::NextRow),
+                (KeyEvent::ctrl(KeyCode::Char('n')), HeadersEvents::NextRow),
                 (KeyEvent::shift(KeyCode::Char('J')), HeadersEvents::NextRow),
                 (KeyEvent::new(KeyCode::Up), HeadersEvents::PrevRow),
                 (KeyEvent::new(KeyCode::Char('k')), HeadersEvents::PrevRow),
+                (KeyEvent::ctrl(KeyCode::Char('p')), HeadersEvents::PrevRow),
                 (KeyEvent::shift(KeyCode::Char('K')), HeadersEvents::PrevRow),
                 (
                     KeyEvent::new(KeyCode::Char('1')),
