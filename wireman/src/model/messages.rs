@@ -64,6 +64,9 @@ pub struct MessagesModel {
 
     /// How long the last request took until its first response.
     pub elapsed: Option<Duration>,
+
+    /// Number of responses received for the current request.
+    pub response_count: usize,
 }
 
 impl Default for MessagesModel {
@@ -101,6 +104,7 @@ impl MessagesModel {
             stream_count: 0,
             waiting_since: None,
             elapsed: None,
+            response_count: 0,
         }
     }
 
@@ -172,6 +176,7 @@ impl MessagesModel {
         }
         self.dispatch = true;
         self.elapsed = None;
+        self.response_count = 0;
         if !self.is_client_streaming() {
             self.waiting_since = Some(Instant::now());
         }
@@ -369,7 +374,9 @@ pub(crate) async fn call(
     responses
         .filter_map(|response| {
             let result = match response {
-                Ok(part) => part.into_message().map(|message| unmarshal_message(&message)),
+                Ok(part) => part
+                    .into_message()
+                    .map(|message| unmarshal_message(&message)),
                 Err(err) => Some(RequestResult::error(err.into())),
             };
             futures::future::ready(result)
@@ -397,14 +404,18 @@ impl RequestResult {
             error: Some(error),
         }
     }
-    pub fn set(&self, editor: &mut TextEditor) {
-        if let Some(text) = &self.data {
-            editor.set_error(None);
-            editor.set_text_raw(text);
-        }
-        if let Some(error) = &self.error {
-            editor.set_error(Some(error.clone()));
-            editor.set_text_raw(&error.string());
+    pub fn set(&self, editor: &mut TextEditor, append: bool) {
+        let text = match (&self.data, &self.error) {
+            (_, Some(error)) => error.string(),
+            (Some(data), None) => data.clone(),
+            (None, None) => return,
+        };
+        editor.set_error(self.error.clone());
+
+        if append {
+            editor.set_text_raw(&format!("{}\n\n{text}", editor.get_text_raw()));
+        } else {
+            editor.set_text_raw(&text);
         }
     }
 }

@@ -353,7 +353,9 @@ impl App {
             InternalStreamData::Request(resp) => {
                 let mut messages = self.ctx.messages.borrow_mut();
                 messages.finish_waiting();
-                resp.set(&mut messages.response.editor);
+                let append = messages.response_count > 0;
+                resp.set(&mut messages.response.editor, append);
+                messages.response_count += 1;
             }
             InternalStreamData::Reflection(desc) => match desc {
                 Ok(desc) => {
