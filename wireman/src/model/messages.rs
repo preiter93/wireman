@@ -165,6 +165,8 @@ impl MessagesModel {
 
         // set the active editor
         self.loaded_cache_id = id.to_string();
+        self.elapsed = None;
+        self.response.clear_metadata();
         let (req, resp) = self.cache[id].clone();
         self.request.editor.set_text_raw(&req);
         self.response.editor.set_text_raw(&resp);
