@@ -14,7 +14,6 @@ pub enum MethodsSelectionEvents {
     Prev,
     Select,
     NextTab,
-    PrevTab,
     Search,
     Unselect,
     ClearSearch,
@@ -31,7 +30,6 @@ impl fmt::Display for MethodsSelectionEvents {
             MethodsSelectionEvents::Next => "Next",
             MethodsSelectionEvents::Prev => "Prev",
             MethodsSelectionEvents::NextTab => "Next Page",
-            MethodsSelectionEvents::PrevTab => "Prev Page",
             MethodsSelectionEvents::Select => "Select",
             MethodsSelectionEvents::Search => "Search",
             MethodsSelectionEvents::Unselect => "Unselect",
@@ -74,15 +72,6 @@ impl EventHandler for MethodsSelectionEventsHandler {
                     ctx.messages.borrow_mut().set_no_method_error();
                 }
                 ctx.tab = ctx.tab.next();
-            }
-            MethodsSelectionEvents::PrevTab => {
-                if let Some(method) = ctx.selection.borrow().selected_method() {
-                    ctx.messages.borrow_mut().load_method(&method);
-                    ctx.headers.borrow_mut().set_method(&method);
-                } else {
-                    ctx.messages.borrow_mut().set_no_method_error();
-                }
-                ctx.tab = ctx.tab.prev();
             }
             MethodsSelectionEvents::Search => {
                 ctx.selection_tab = SelectionTab::SearchMethods;
@@ -133,10 +122,6 @@ impl EventHandler for MethodsSelectionEventsHandler {
                     MethodsSelectionEvents::NextTab,
                 ),
                 (KeyEvent::new(KeyCode::Tab), MethodsSelectionEvents::NextTab),
-                (
-                    KeyEvent::shift(KeyCode::BackTab),
-                    MethodsSelectionEvents::PrevTab,
-                ),
             ]);
         } else {
             map.extend([(
