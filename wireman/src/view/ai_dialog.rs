@@ -13,6 +13,9 @@ const MAX_WIDTH: u16 = 72;
 
 const PLACEHOLDER: &str = "Describe the request, or press Enter to just fill it";
 
+const NO_INSTRUCTIONS: &str =
+    "None yet. Add rules for every request to [ai] in wireman.toml, like instructions = \"Use UUIDv7 for ids.\"";
+
 pub struct AiDialog<'a> {
     pub editor: &'a mut TextEditor,
     pub method: String,
@@ -41,8 +44,7 @@ impl<'a> AiDialog<'a> {
         let instructions = self
             .instructions()
             .line_count(width.saturating_sub(border_and_padding)) as u16;
-        let gap = u16::from(instructions > 0);
-        let height = (border_and_padding + 1 + gap + instructions).min(area.height);
+        let height = (border_and_padding + 2 + instructions).min(area.height);
 
         let x = area.x + (area.width - width) / 2;
         let y = area.y + (area.height - height) / 2;
@@ -73,14 +75,15 @@ impl<'a> AiDialog<'a> {
 
     fn instructions(&self) -> Paragraph<'static> {
         let theme = Theme::global();
-        let Some(instructions) = self.instructions.filter(|text| !text.trim().is_empty()) else {
-            return Paragraph::default();
+        let heading = Line::styled("Instructions", theme.title.unfocused);
+        let lines: Vec<Line> = match self.instructions.filter(|text| !text.trim().is_empty()) {
+            Some(instructions) => instructions
+                .lines()
+                .map(|line| Line::styled(line.to_string(), theme.base.unfocused))
+                .collect(),
+            None => vec![Line::styled(NO_INSTRUCTIONS, theme.base.unfocused.italic())],
         };
 
-        let heading = Line::styled("Instructions", theme.title.unfocused);
-        let lines = instructions
-            .lines()
-            .map(|line| Line::styled(line.to_string(), theme.base.unfocused));
         Paragraph::new(std::iter::once(heading).chain(lines).collect::<Vec<_>>())
             .wrap(Wrap { trim: false })
     }
