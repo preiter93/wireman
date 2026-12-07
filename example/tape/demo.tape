@@ -33,7 +33,7 @@ Enter
 Show
 
 # the start screen
-Sleep 2.1s
+Sleep 2.6s
 
 # show help
 Type '?'
@@ -121,4 +121,4 @@ Sleep 0.3s
 
 # stream the response
 Enter
-Sleep 5s
+Sleep 2.5s
