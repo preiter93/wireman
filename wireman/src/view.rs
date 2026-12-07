@@ -1,3 +1,4 @@
+pub mod ai_dialog;
 pub mod configuration;
 pub mod headers;
 pub mod history_tab;

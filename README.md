@@ -20,7 +20,7 @@ WireMan is an ideal choice for developers testing gRPC endpoints directly from t
 - [Navigation & Controls](#navigation--controls)
 - [Advanced Features](#advanced-features)
 - [Neovim Integration](#neovim-integration)
-- [AI Integration (MCP)](#ai-integration-mcp)
+- [AI Integration](#ai-integration)
 - [Troubleshooting](#troubleshooting)
 - [Features](#features)
 
@@ -145,6 +145,10 @@ You can download the latest wireman binary from the [releases page](https://gith
 
     [keybindings]
     mode = "vim"                               # Optional. "vim" or "emacs". Defaults to vim.
+
+    # [ai]
+    # command = "claude -p"                    # Optional. Fills requests with AI, see AI Integration.
+    # instructions = "Use UUIDv7 for ids."     # Optional. Sent with every prompt.
     ```
 
     Replace with the appropriate values for your project.
@@ -182,7 +186,7 @@ You can download the latest wireman binary from the [releases page](https://gith
   wireman call proto.Greeter.SayHello -a 'http://localhost:50051' -d '{"name": "wireman"}'
   ```
 - **`mcp`**  
-  Runs an MCP server on stdin and stdout, so AI agents can list, describe and call your gRPC methods. See [AI Integration (MCP)](#ai-integration-mcp).
+  Runs an MCP server on stdin and stdout, so AI agents can list, describe and call your gRPC methods. See [AI Integration](#ai-integration).
 
 #### Options
 - **`-c, --config <CONFIG>`**  
@@ -249,11 +253,26 @@ The authentication header is only saved when it is a command like `Bearer $(getT
 
 Use Wireman in nvim with a floating terminal via [wireman.nvim](https://github.com/preiter93/wireman.nvim).
 
-## AI Integration (MCP)
+## AI Integration
+
+### Fill Requests with AI
+
+Configure AI:
+
+```toml
+[ai]
+command = "claude -p"   # or "ollama run llama3"
+instructions = "Use UUIDv7 for ids."
+```
+and press `Ctrl+g` (emacs: `Alt+g`) on the request page to let AI generate your request.
+
+It gets the request's schema and your prompt, (not your auth headers). Add the [wireman MCP](#mcp) to let the AI look up real data, e.g. `claude -p --allowedTools mcp__wireman__call_method`.
+
+### MCP
 
 `wireman mcp` lets AI agents like Claude Code list, describe and call your gRPC methods through the [Model Context Protocol](https://modelcontextprotocol.io):
 ```
-claude mcp add wireman -- wireman mcp
+claude mcp add --scope user wireman -- wireman mcp
 ```
 
 ## Troubleshooting

@@ -7,6 +7,7 @@ use crate::view::history_tab::HistoryTabs;
 use crate::widgets::editor::{view_selected, view_unselected};
 use edtui::{EditorMode, EditorStatusLine};
 use ratatui::prelude::*;
+use ratatui::widgets::Paragraph;
 use std::time::{Duration, Instant};
 
 /// The request and response tab
@@ -29,21 +30,41 @@ fn format_elapsed(elapsed: Duration) -> String {
     }
 }
 
-fn elapsed_frames(since: Instant) -> usize {
+fn render_throbber(since: Instant, text: &str, area: Rect, buf: &mut Buffer) {
+    use ratatui::layout::Constraint::{Length, Min};
+    let theme = wireman_theme::Theme::global();
+
     let frames = since.elapsed().as_millis() / THROBBER_INTERVAL.as_millis();
-    usize::try_from(frames).unwrap_or_default()
+    let frames = usize::try_from(frames).unwrap_or_default();
+    let throbber = THROBBER[frames % THROBBER.len()];
+    let elapsed = format_elapsed(since.elapsed());
+
+    let inner = area.inner(Margin::new(1, 1));
+    let [_, middle, _] = Layout::vertical([Min(0), Length(1), Min(0)]).areas(inner);
+    Paragraph::new(format!("{throbber} {text} {elapsed}"))
+        .style(theme.base.focused)
+        .centered()
+        .render(middle, buf);
 }
 
 impl MessagesPage<'_> {
     pub fn footer_keys(
+        model: &MessagesModel,
         tab: MessagesTab,
-        accepts_shortcuts: bool,
     ) -> Vec<(&'static str, &'static str)> {
+        if tab == MessagesTab::Request && model.ai.is_running() {
+            return vec![("Esc", "Cancel")];
+        }
+
+        let accepts_shortcuts = model.request.editor.accepts_shortcuts();
         let mut keys = vec![];
         if tab == MessagesTab::Request {
             keys.push((hint("⏎", "<A-⏎>"), "Request"));
             keys.push((hint("<C-s>", "<C-x>"), "Save"));
             keys.push(("<C-t>", "Reset"));
+            if model.config.ai.is_some() {
+                keys.push((hint("<C-g>", "<A-g>"), "AI fill"));
+            }
         } else {
             keys.push((hint("Y", "<A-w>"), "Copy"));
             keys.push((hint("M", "<A-m>"), "Metadata"));
@@ -84,6 +105,10 @@ impl Widget for MessagesPage<'_> {
         editor.render(request, buf);
         self.model.request.content_area = Some(request);
 
+        if let Some(running_since) = self.model.ai.running_since {
+            render_throbber(running_since, "Filling request", request, buf);
+        }
+
         // Request
         let key = match self.main_split {
             Direction::Vertical => hint("J", "<A-j>"),
@@ -109,15 +134,7 @@ impl Widget for MessagesPage<'_> {
         self.model.response.content_area = Some(response);
 
         if let Some(waiting_since) = self.model.waiting_since {
-            let frames = elapsed_frames(waiting_since);
-            let throbber = THROBBER[frames % THROBBER.len()];
-            let inner = response.inner(Margin::new(1, 1));
-            let [_, middle, _] = Layout::vertical([Min(0), Length(1), Min(0)]).areas(inner);
-            let elapsed = format_elapsed(waiting_since.elapsed());
-            Line::from(format!("{throbber} Waiting for response {elapsed}"))
-                .style(theme.base.focused)
-                .centered()
-                .render(middle, buf);
+            render_throbber(waiting_since, "Waiting for response", response, buf);
         }
 
         // Status line

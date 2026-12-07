@@ -1,3 +1,4 @@
+pub mod ai;
 pub mod expand;
 pub mod grpcurl;
 pub mod history;

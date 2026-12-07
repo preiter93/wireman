@@ -1,6 +1,7 @@
 #![allow(clippy::module_name_repetitions)]
-use super::{headers::HeadersModel, history::HistoryModel};
-use crate::features::{grpcurl, wireman_call};
+use super::{ai::AiModel, headers::HeadersModel, history::HistoryModel};
+use crate::events::InternalStreamData;
+use crate::features::{ai, grpcurl, wireman_call};
 use crate::widgets::editor::{pretty_format_json, yank_to_clipboard, ErrorKind, TextEditor};
 use edtui::Index2;
 use futures::channel::mpsc::{self, UnboundedReceiver, UnboundedSender};
@@ -17,6 +18,7 @@ use std::{
     rc::Rc,
     time::{Duration, Instant},
 };
+use tokio::sync::mpsc::Sender;
 use tokio::task::JoinHandle;
 use wireman_config::Config;
 
@@ -70,6 +72,8 @@ pub struct MessagesModel {
 
     /// Number of responses received for the current request.
     pub response_count: usize,
+
+    pub ai: AiModel,
 }
 
 impl Default for MessagesModel {
@@ -108,6 +112,7 @@ impl MessagesModel {
             waiting_since: None,
             elapsed: None,
             response_count: 0,
+            ai: AiModel::default(),
         }
     }
 
@@ -166,6 +171,7 @@ impl MessagesModel {
         // set the active editor
         self.loaded_cache_id = id.to_string();
         self.elapsed = None;
+        self.ai.stop();
         self.response.clear_metadata();
         let (req, resp) = self.cache[id].clone();
         self.request.editor.set_text_raw(&req);
@@ -356,6 +362,54 @@ impl MessagesModel {
         let tls = TlsConfig::from_settings(tls.use_native, tls.custom_cert.clone())?;
         let address = self.headers.borrow().address();
         Ok(Client::new(&address, tls)?)
+    }
+
+    pub fn fill_with_ai(&mut self, input: &str, sender: Sender<InternalStreamData>) {
+        let (Some(method), Some(config)) = (&self.selected_method, &self.config.ai) else {
+            return;
+        };
+
+        let address = self.headers.borrow().address();
+        let request = self.request.editor.get_text_raw();
+        let instructions = config.instructions.as_deref();
+        let prompt = ai::prompt(method, &address, instructions, &request, input);
+
+        self.ai.start(config.command.clone(), prompt, sender);
+    }
+
+    /// Returns whether the request was filled.
+    pub fn finish_ai(&mut self, result: &Result<String, String>) -> bool {
+        self.ai.stop();
+        let json = result.clone().and_then(|answer| {
+            self.check_ai_answer(&answer)
+                .map_err(|err| format!("The answer is not a valid request: {err}"))
+        });
+
+        match json {
+            Ok(json) => {
+                self.request.editor.state.capture();
+                self.request.editor.set_text_raw(&json);
+                self.request.editor.set_error(None);
+                true
+            }
+            Err(message) => {
+                let error = ErrorKind {
+                    kind: String::from("AI fill failed"),
+                    msg: message,
+                };
+                self.response.set_text(&error.string());
+                self.response.set_error(error);
+                false
+            }
+        }
+    }
+
+    fn check_ai_answer(&self, answer: &str) -> Result<String, String> {
+        let method = self.selected_method.clone().ok_or("No method selected")?;
+        let json = ai::extract_json(answer).ok_or("The answer contains no JSON")?;
+
+        Request::from_json(method, json).map_err(|err| err.to_string())?;
+        pretty_format_json(json).map_err(|err| err.msg)
     }
 
     pub fn handle_history_reload(&mut self, index: usize) {

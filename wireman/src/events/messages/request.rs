@@ -20,6 +20,7 @@ pub enum RequestEvents {
     CopyAsWiremanCall,
     CopyRequest,
     FormatMessage,
+    FillWithAi,
     ResetHistory,
     SaveHistory,
     LoadHistory1,
@@ -44,6 +45,7 @@ impl fmt::Display for RequestEvents {
             RequestEvents::CopyAsGrpCurl => "Copy as cURL",
             RequestEvents::CopyAsWiremanCall => "Copy as wireman call",
             RequestEvents::FormatMessage => "Format Message",
+            RequestEvents::FillWithAi => "Fill with AI",
             RequestEvents::ResetHistory => "Reset Request",
             RequestEvents::SaveHistory => "Save Request",
             RequestEvents::LoadHistory1 => "Load History 1",
@@ -109,6 +111,9 @@ impl EventHandler for RequestEventHandler {
             }
             RequestEvents::FormatMessage => {
                 ctx.messages.borrow_mut().request.editor.format_json();
+            }
+            RequestEvents::FillWithAi => {
+                ctx.messages.borrow_mut().ai.open_dialog();
             }
             RequestEvents::SaveHistory => {
                 let messages = ctx.messages.borrow();
@@ -242,6 +247,13 @@ impl EventHandler for RequestEventHandler {
                 ),
             ]);
 
+            if ctx.messages.borrow().config.ai.is_some() {
+                map.push((
+                    KeyEvent::ctrl(KeyCode::Char('g')),
+                    RequestEvents::FillWithAi,
+                ));
+            }
+
             // Only client- and bidirectional-streaming methods can close an outbound stream.
             if ctx.messages.borrow().is_client_streaming() {
                 map.push((
@@ -280,9 +292,11 @@ impl HelpGroup for RequestEvents {
     fn help_group(&self) -> &'static str {
         match self {
             Self::PrevTab | Self::GoToResponse => help::NAVIGATION,
-            Self::MakeRequest | Self::AbortRequest | Self::FinishStream | Self::FormatMessage => {
-                help::REQUEST
-            }
+            Self::MakeRequest
+            | Self::AbortRequest
+            | Self::FinishStream
+            | Self::FormatMessage
+            | Self::FillWithAi => help::REQUEST,
             Self::CopyRequest | Self::CopyAsGrpCurl | Self::CopyAsWiremanCall => help::COPY,
             Self::SaveHistory
             | Self::ResetHistory

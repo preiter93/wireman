@@ -1,6 +1,6 @@
 use super::{
-    configuration::ConfigurationDialog, headers::HeadersPage, messages::MessagesPage,
-    selection::SelectionPage, util::spans_from_keys,
+    ai_dialog::AiDialog, configuration::ConfigurationDialog, headers::HeadersPage,
+    messages::MessagesPage, selection::SelectionPage, util::spans_from_keys,
 };
 use crate::{
     context::{AppContext, Tab},
@@ -131,9 +131,7 @@ impl Root<'_> {
         let keys = match self.ctx.tab {
             Tab::Selection => SelectionPage::footer_keys(self.ctx.selection_tab),
             Tab::Messages => {
-                let messages = self.ctx.messages.borrow();
-                let accepts_shortcuts = messages.request.editor.accepts_shortcuts();
-                MessagesPage::footer_keys(self.ctx.messages_tab, accepts_shortcuts)
+                MessagesPage::footer_keys(&self.ctx.messages.borrow(), self.ctx.messages_tab)
             }
             Tab::Headers => HeadersPage::footer_keys(&self.ctx.headers.borrow()),
         };
@@ -160,6 +158,13 @@ impl Widget for Root<'_> {
             self.render_info(info, buf);
             self.render_content(content, buf);
             self.render_footer(footer, buf);
+        }
+
+        if self.ctx.tab == Tab::Messages {
+            if let Some(dialog) = AiDialog::new(&mut self.ctx.messages.borrow_mut()) {
+                let popup_area = dialog.area(area);
+                dialog.render(popup_area, buf);
+            }
         }
 
         if let Some(info) = &mut self.ctx.info {

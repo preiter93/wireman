@@ -33,6 +33,7 @@ use self::messages::response::ResponseEventHandler;
 pub(crate) enum InternalStreamData {
     Request(RequestResult),
     Reflection(Result<Schema, String>),
+    Ai(Result<String, String>),
     Done,
 }
 
@@ -71,6 +72,7 @@ impl App {
     pub(crate) fn handle_crossterm_key_event(&mut self, event: KeyEvent) {
         let sx1 = self.internal_stream.sx.clone();
         let sx2 = self.internal_stream.sx.clone();
+        let sx3 = self.internal_stream.sx.clone();
         match event.code {
             KeyCode::Char('c') if event.modifiers == KeyModifiers::CONTROL => {
                 self.should_quit = true;
@@ -195,6 +197,18 @@ impl App {
                         }
                     }
                     Tab::Messages => match self.ctx.messages_tab {
+                        MessagesTab::Request if self.ctx.messages.borrow().ai.dialog.is_some() => {
+                            messages::ai::handle_dialog_key_event(
+                                &mut self.ctx,
+                                event,
+                                &mut self.term,
+                            );
+                        }
+                        MessagesTab::Request if self.ctx.messages.borrow().ai.is_running() => {
+                            if event.code == KeyCode::Esc {
+                                self.ctx.messages.borrow_mut().ai.stop();
+                            }
+                        }
                         MessagesTab::Request => {
                             RequestEventHandler::handle_key_event(
                                 &mut self.ctx,
@@ -252,6 +266,12 @@ impl App {
             }
         }
 
+        // Ask the AI command in a separate thread.
+        let ai_input = self.ctx.messages.borrow_mut().ai.dispatch.take();
+        if let Some(input) = ai_input {
+            self.ctx.messages.borrow_mut().fill_with_ai(&input, sx3);
+        }
+
         // Dispatch a server reflection event in a separate thread.
         if self.ctx.reflection.borrow().dispatch_reflection {
             self.ctx.reflection.borrow_mut().handle_reflection(sx2);
@@ -281,6 +301,12 @@ impl App {
             ConfigurationEventHandler::handle_mouse_event(&mut self.ctx, event);
             return;
         }
+
+        let messages = self.ctx.messages.borrow();
+        if messages.ai.dialog.is_some() || messages.ai.is_running() {
+            return;
+        }
+        drop(messages);
 
         // Handle navbar tab area click to switch pages (only on left mouse down)
         if let MouseEvent {
@@ -381,7 +407,13 @@ impl App {
             Tab::Messages => {
                 match self.ctx.messages_tab {
                     MessagesTab::Request => {
-                        RequestEventHandler::handle_paste_event(&mut self.ctx, text);
+                        let mut messages = self.ctx.messages.borrow_mut();
+                        if let Some(dialog) = &mut messages.ai.dialog {
+                            dialog.on_paste(text.replace(['\r', '\n'], " "));
+                        } else if !messages.ai.is_running() {
+                            drop(messages);
+                            RequestEventHandler::handle_paste_event(&mut self.ctx, text);
+                        }
                     }
                     MessagesTab::Response => {
                         ResponseEventHandler::handle_paste_event(&mut self.ctx, text);
@@ -426,6 +458,21 @@ impl App {
                     Logger::critical(err);
                 }
             },
+            InternalStreamData::Ai(result) => {
+                let mut messages = self.ctx.messages.borrow_mut();
+                if !messages.ai.is_running() {
+                    return;
+                }
+
+                let filled = messages.finish_ai(result);
+                drop(messages);
+                if filled {
+                    self.ctx.notify(keymap::hint(
+                        "Request filled · u to undo",
+                        "Request filled · C-u to undo",
+                    ));
+                }
+            }
             InternalStreamData::Done => {
                 let mut messages = self.ctx.messages.borrow_mut();
                 messages.handler = None;

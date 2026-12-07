@@ -41,6 +41,7 @@ fn emacs_key(key: KeyEvent) -> Option<KeyEvent> {
             'y' => KeyEvent::alt(KeyCode::Char('c')),
             'a' => KeyEvent::alt(KeyCode::Char('a')),
             'd' => KeyEvent::alt(KeyCode::Char('x')),
+            'g' => KeyEvent::alt(KeyCode::Char('g')),
             _ => key,
         };
         return Some(emacs_key);

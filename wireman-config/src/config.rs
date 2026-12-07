@@ -30,6 +30,8 @@ pub struct Config {
     pub ui: UiConfig,
     #[serde(default)]
     pub keybindings: KeybindingsConfig,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai: Option<AiConfig>,
     /// Optional TLS settings
     #[serde(default)]
     pub tls: TlsConfig,
@@ -273,6 +275,12 @@ pub struct KeybindingsConfig {
     pub mode: Keymap,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, PartialOrd)]
+pub struct AiConfig {
+    pub command: String,
+    pub instructions: Option<String>,
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq, Eq, PartialOrd)]
 #[serde(rename_all = "lowercase")]
 pub enum Keymap {
@@ -333,6 +341,9 @@ mod test {
         skin = "skin.toml"
         [keybindings]
         mode = "emacs"
+        [ai]
+        command = "claude -p"
+        instructions = "Use UUIDv7 for ids."
         "#;
         let cfg = Config::deserialize_toml(data).unwrap();
         let expected = Config {
@@ -346,6 +357,10 @@ mod test {
             keybindings: KeybindingsConfig {
                 mode: Keymap::Emacs,
             },
+            ai: Some(AiConfig {
+                command: String::from("claude -p"),
+                instructions: Some(String::from("Use UUIDv7 for ids.")),
+            }),
         };
         assert_eq!(cfg, expected);
     }
@@ -361,6 +376,7 @@ mod test {
             history: HistoryConfig::new("/Users/test", false, false),
             ui: UiConfig::new(Some(String::from("skin.toml"))),
             keybindings: KeybindingsConfig::default(),
+            ai: None,
         };
         let expected = r#"includes = ["/Users/myworkspace"]
 files = ["api.proto", "internal.proto"]
@@ -400,6 +416,7 @@ mode = "vim"
             history: HistoryConfig::default(),
             ui: UiConfig::default(),
             keybindings: KeybindingsConfig::default(),
+            ai: None,
         };
         let got = cfg.includes();
         let home = std::env::var("HOME").unwrap();
