@@ -11,7 +11,7 @@ Set FontSize 18
 Set FontFamily "JetBrainsMono Nerd Font Mono"
 Set Width 1200
 Set Height 800
-Set PlaybackSpeed 0.35
+Set PlaybackSpeed 0.5
 Set TypingSpeed 50ms
 
 Hide
@@ -28,67 +28,68 @@ Enter
 Type "export WIREMAN_CONFIG_DIR=/tmp/wireman-demo"
 Enter
 Sleep 0.3s
-Type "wireman"
+Type "clear && wireman"
 Enter
-Sleep 1.0s
 Show
 
+# the start screen
+Sleep 2.1s
+
 # show help
-Sleep 0.4s
 Type '?'
 Sleep 1.0s
 Type '?'
-Sleep 0.4s
+Sleep 0.3s
 
 # select the greeter
 Type 'j'
-Sleep 0.4s
+Sleep 0.3s
 Enter
-Sleep 0.4s
+Sleep 0.3s
 Tab
-Sleep 0.4s
+Sleep 0.3s
 
 # address and token insertion
 Type 'j'
-Sleep 0.4s
+Sleep 0.3s
 Type 'j'
-Sleep 0.4s
+Sleep 0.3s
 Type 'i'
 Type '$(getToken.sh)'
-Sleep 0.4s
+Sleep 0.3s
 Escape
-Sleep 0.4s
+Sleep 0.3s
 Tab
-Sleep 0.4s
+Sleep 0.3s
 
 # make the request
 Type 'j'
-Sleep 0.4s
+Sleep 0.3s
 Type 'wwww'
-Sleep 0.4s
+Sleep 0.3s
 Type 'a'
 Type 'John'
-Sleep 0.4s
+Sleep 0.3s
 Escape
-Sleep 0.4s
+Sleep 0.3s
 Enter
 Sleep 0.6s
 
 # show the response headers and trailers
 Type 'J'
-Sleep 0.4s
+Sleep 0.3s
 Type 'M'
 Sleep 1.0s
 Type 'M'
-Sleep 0.4s
+Sleep 0.3s
 Type 'K'
-Sleep 0.4s
+Sleep 0.3s
 
 # let the AI fill the request
 Ctrl+G
-Sleep 0.4s
+Sleep 0.3s
 Type 'someone famous'
-Sleep 0.4s
+Sleep 0.3s
 Enter
 Sleep 2.2s
 Enter
@@ -96,27 +97,27 @@ Sleep 1.0s
 
 # back to the methods
 Escape
-Sleep 0.4s
+Sleep 0.3s
 Escape
-Sleep 0.4s
+Sleep 0.3s
 Type 'K'
-Sleep 0.4s
+Sleep 0.3s
 Type 'j'
-Sleep 0.4s
+Sleep 0.3s
 Type 'j'
-Sleep 0.4s
+Sleep 0.3s
 Enter
-Sleep 0.4s
+Sleep 0.3s
 Type 'j'
-Sleep 0.4s
+Sleep 0.3s
 Type 'j'
-Sleep 0.4s
+Sleep 0.3s
 Enter
-Sleep 0.4s
+Sleep 0.3s
 Enter
-Sleep 0.4s
+Sleep 0.3s
 Tab
-Sleep 0.4s
+Sleep 0.3s
 
 # stream the response
 Enter
