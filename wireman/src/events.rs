@@ -77,6 +77,7 @@ impl App {
             KeyCode::Char('c') if event.modifiers == KeyModifiers::CONTROL => {
                 self.should_quit = true;
             }
+            _ if self.ctx.splash().is_some() => self.ctx.splash_since = None,
             _ => {
                 // Help modal dialog key events.
                 if let Some(info) = &mut self.ctx.info {

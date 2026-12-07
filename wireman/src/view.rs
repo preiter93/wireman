@@ -6,4 +6,5 @@ pub mod messages;
 pub mod reflection_dialog;
 pub mod root;
 pub mod selection;
+pub mod splash;
 pub(super) mod util;

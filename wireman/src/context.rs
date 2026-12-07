@@ -13,6 +13,7 @@ use crate::model::{
     configuration::ConfigurationModel, headers::HeadersModel, history::HistoryModel,
     reflection::ReflectionModel, MessagesModel, SelectionModel,
 };
+use crate::view::splash::SPLASH_DURATION;
 use crate::widgets::info::Info;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
@@ -46,6 +47,9 @@ pub struct AppContext {
     pub disable_root_events: bool,
 
     pub notice: Option<(&'static str, Instant)>,
+
+    /// When the start screen was shown, until it ends or a key skips it.
+    pub splash_since: Option<Instant>,
 
     /// The model for the services and methods list
     pub selection: Rc<RefCell<SelectionModel>>,
@@ -90,6 +94,11 @@ impl AppContext {
     pub fn notice(&self) -> Option<&'static str> {
         let (text, since) = self.notice?;
         (since.elapsed() < NOTICE_DURATION).then_some(text)
+    }
+
+    pub fn splash(&self) -> Option<Instant> {
+        self.splash_since
+            .filter(|since| since.elapsed() < SPLASH_DURATION)
     }
 
     pub fn new(env: &Config, config_file: Option<String>) -> Result<Self> {
@@ -138,6 +147,7 @@ impl AppContext {
             messages_tab: MessagesTab::default(),
             disable_root_events: false,
             notice: None,
+            splash_since: Some(Instant::now()),
             help: None,
             info: None,
             selection,

@@ -1,6 +1,6 @@
 use super::{
     ai_dialog::AiDialog, configuration::ConfigurationDialog, headers::HeadersPage,
-    messages::MessagesPage, selection::SelectionPage, util::spans_from_keys,
+    messages::MessagesPage, selection::SelectionPage, splash::Splash, util::spans_from_keys,
 };
 use crate::{
     context::{AppContext, Tab},
@@ -146,6 +146,11 @@ impl Widget for Root<'_> {
     fn render(self, area: Rect, buf: &mut Buffer) {
         let theme = Theme::global();
         Block::new().style(theme.base.focused).render(area, buf);
+
+        if let Some(since) = self.ctx.splash() {
+            Splash { since }.render(area, buf);
+            return;
+        }
 
         if theme.hide_footer {
             let [header, info, content] = layout(area, Direction::Vertical, &[1, 1, 0]);

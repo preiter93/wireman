@@ -62,7 +62,10 @@ impl App {
 
     fn is_animating(&self) -> bool {
         let messages = self.ctx.messages.borrow();
-        messages.waiting_since.is_some() || messages.ai.is_running() || self.ctx.notice().is_some()
+        messages.waiting_since.is_some()
+            || messages.ai.is_running()
+            || self.ctx.notice().is_some()
+            || self.ctx.splash().is_some()
     }
 
     async fn handle_events(&mut self) -> Result<()> {

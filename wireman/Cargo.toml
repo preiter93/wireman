@@ -39,6 +39,7 @@ http = "1"
 arboard = { version = "3.4.1", features = ["wayland-data-control"] }
 tokio = { version = ">=1.48", features = ["rt-multi-thread", "macros", "sync", "time", "process", "io-util"] }
 futures = "0.3"
+tui-big-text = "0.8"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
