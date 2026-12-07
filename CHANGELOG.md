@@ -1,3 +1,10 @@
+0.6.0 - 7 Dec 2026
+===================
+- feat: `Ctrl+g` or the ✨ fills the request with AI through a command like `claude -p`, set in `[ai]`
+- feat: `{{uuid}}`, `{{uuidv7}}`, `{{shortId}}` and `{{now}}` in a request are filled on every send
+- feat: A start screen greets you when wireman opens
+- fix: Invalid JSON errors say what is wrong
+
 0.5.0 - 6 Dec 2026
 ===================
 - feat: Emacs keybindings with `[keybindings] mode = "emacs"`
