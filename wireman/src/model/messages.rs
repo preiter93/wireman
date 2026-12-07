@@ -2,7 +2,9 @@
 use super::{ai::AiModel, headers::HeadersModel, history::HistoryModel};
 use crate::events::InternalStreamData;
 use crate::features::{ai, grpcurl, wireman_call};
-use crate::widgets::editor::{pretty_format_json, yank_to_clipboard, ErrorKind, TextEditor};
+use crate::widgets::editor::{
+    error_chain, pretty_format_json, yank_to_clipboard, ErrorKind, TextEditor,
+};
 use edtui::Index2;
 use futures::channel::mpsc::{self, UnboundedReceiver, UnboundedSender};
 use futures::{self, Stream, StreamExt};
@@ -408,7 +410,7 @@ impl MessagesModel {
         let method = self.selected_method.clone().ok_or("No method selected")?;
         let json = ai::extract_json(answer).ok_or("The answer contains no JSON")?;
 
-        Request::from_json(method, json).map_err(|err| err.to_string())?;
+        Request::from_json(method, json).map_err(|err| error_chain(&err))?;
         pretty_format_json(json).map_err(|err| err.msg)
     }
 

@@ -285,9 +285,20 @@ impl From<luna_grpc::error::Error> for ErrorKind {
                 kind: format!("{:?}", status.code()),
                 msg: status.message().to_string(),
             },
-            err => Self::default_error(err.to_string()),
+            err => Self::default_error(error_chain(&err)),
         }
     }
+}
+
+/// Returns the error message together with the messages of its causes.
+pub fn error_chain(err: &dyn std::error::Error) -> String {
+    let mut message = err.to_string();
+    let mut source = err.source();
+    while let Some(cause) = source {
+        message.push_str(&format!(": {cause}"));
+        source = cause.source();
+    }
+    message
 }
 
 /// Pretty formats a string assuming it is in json format.
