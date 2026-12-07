@@ -376,7 +376,7 @@ impl MessagesModel {
         let instructions = config.instructions.as_deref();
         let prompt = ai::prompt(method, &address, instructions, &request, input);
 
-        self.ai.start(config.command.clone(), prompt, sender);
+        self.ai.start(config, prompt, sender);
     }
 
     /// Returns whether the request was filled.

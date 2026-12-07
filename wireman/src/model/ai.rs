@@ -5,6 +5,7 @@ use edtui::EditorMode;
 use std::time::Instant;
 use tokio::sync::mpsc::Sender;
 use tokio::task::JoinHandle;
+use wireman_config::config::AiConfig;
 
 #[derive(Default)]
 pub struct AiModel {
@@ -28,9 +29,15 @@ impl AiModel {
         }
     }
 
-    pub fn start(&mut self, command: String, prompt: String, sender: Sender<InternalStreamData>) {
+    pub fn start(&mut self, config: &AiConfig, prompt: String, sender: Sender<InternalStreamData>) {
         self.running_since = Some(Instant::now());
-        self.handler = Some(tokio::spawn(ai::ask(command, prompt, sender)));
+        let command = config.command.clone();
+        self.handler = Some(tokio::spawn(ai::ask(
+            command,
+            config.timeout(),
+            prompt,
+            sender,
+        )));
     }
 
     pub fn stop(&mut self) {

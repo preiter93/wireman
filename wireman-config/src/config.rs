@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::fs::read_to_string;
 use std::path::Path;
 use std::str::FromStr;
+use std::time::Duration;
 
 /// The top level config.
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
@@ -279,6 +280,15 @@ pub struct KeybindingsConfig {
 pub struct AiConfig {
     pub command: String,
     pub instructions: Option<String>,
+    /// Seconds to wait for an answer, 30 by default.
+    pub timeout: Option<u64>,
+}
+
+impl AiConfig {
+    #[must_use]
+    pub fn timeout(&self) -> Duration {
+        Duration::from_secs(self.timeout.unwrap_or(30))
+    }
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq, Eq, PartialOrd)]
@@ -344,6 +354,7 @@ mod test {
         [ai]
         command = "claude -p"
         instructions = "Use UUIDv7 for ids."
+        timeout = 60
         "#;
         let cfg = Config::deserialize_toml(data).unwrap();
         let expected = Config {
@@ -360,6 +371,7 @@ mod test {
             ai: Some(AiConfig {
                 command: String::from("claude -p"),
                 instructions: Some(String::from("Use UUIDv7 for ids.")),
+                timeout: Some(60),
             }),
         };
         assert_eq!(cfg, expected);

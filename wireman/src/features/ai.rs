@@ -2,6 +2,7 @@ use crate::events::InternalStreamData;
 use luna_grpc::describe::{comment, json_schema};
 use luna_grpc::MethodDescriptor;
 use std::process::{Output, Stdio};
+use std::time::Duration;
 use tokio::io::AsyncWriteExt;
 use tokio::process::{Child, Command};
 use tokio::sync::mpsc::Sender;
@@ -48,8 +49,19 @@ pub fn extract_json(answer: &str) -> Option<&str> {
     (start < end).then(|| &answer[start..=end])
 }
 
-pub async fn ask(command: String, prompt: String, sender: Sender<InternalStreamData>) {
-    let result = run(&command, &prompt).await;
+pub async fn ask(
+    command: String,
+    timeout: Duration,
+    prompt: String,
+    sender: Sender<InternalStreamData>,
+) {
+    let result = match tokio::time::timeout(timeout, run(&command, &prompt)).await {
+        Ok(result) => result,
+        Err(_) => Err(format!(
+            "`{command}` timed out after {}s",
+            timeout.as_secs()
+        )),
+    };
     let _ = sender.send(InternalStreamData::Ai(result)).await;
 }
 

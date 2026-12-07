@@ -149,6 +149,7 @@ You can download the latest wireman binary from the [releases page](https://gith
     # [ai]
     # command = "claude -p"                    # Optional. Fills requests with AI, see AI Integration.
     # instructions = "Use UUIDv7 for ids."     # Optional. Sent with every prompt.
+    # timeout = 30                             # Optional. Seconds to wait for the AI. Defaults to 30.
     ```
 
     Replace with the appropriate values for your project.
