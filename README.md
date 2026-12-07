@@ -266,7 +266,7 @@ instructions = "Use UUIDv7 for ids."
 ```
 and press `Ctrl+g` (emacs: `Alt+g`) on the request page to let AI generate your request.
 
-It gets the request's schema and your prompt, (not your auth headers). Add the [wireman MCP](#mcp) to let the AI look up real data, e.g. `claude -p --allowedTools mcp__wireman__call_method`.
+It gets the request's schema and your prompt (not your auth headers). Add the [wireman MCP](#mcp) to let the AI look up real data, e.g. `claude -p --allowedTools mcp__wireman__call_method`.
 
 ### MCP
 
