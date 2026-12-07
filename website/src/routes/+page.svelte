@@ -14,7 +14,6 @@
         <a href="#install">install</a>
         <a href="#getting-started">start</a>
         <a href="#cli">cli</a>
-        <a href="#mcp">mcp</a>
         <a href="#ai">ai</a>
         <a href="#tour">tour</a>
         <a href="#features">features</a>
@@ -113,35 +112,15 @@ files = [
 
     <h2 id="cli">Command Line</h2>
     <div class="section">
-        <p>
-            Send one request without opening the TUI. It uses the protos, default address, auth header and TLS settings from your
-            configuration and prints the response as JSON:
-        </p>
+        <p>Send one request without opening the TUI, with the protos, address, auth header and TLS settings from your configuration:</p>
         <CodeContainer command={`wireman call proto.Greeter.SayHello -a 'http://localhost:50051' -d '{"name": "wireman"}'`} />
         <p style="padding-top:18px">
-            Add headers with <code>-H "key: value"</code>. Without <code>-a &lt;address&gt;</code>, the default address from your
-            configuration is used. In the request tab, <code>Alt+y</code> copies the current request as such a command to share. Commands
-            like <code>$(getToken.sh)</code> stay as they are, so whoever runs it uses their own token.
+            Add headers with <code>-H "key: value"</code>. In the request tab, <code>Alt+y</code> copies the current request as such a
+            command. Commands like <code>$(getToken.sh)</code> stay as they are, so whoever runs it uses their own token.
         </p>
     </div>
 
-    <h2 id="mcp">AI Agents (MCP)</h2>
-    <div class="section">
-        <p>
-            <code>wireman mcp</code> lets AI agents like Claude Code use your gRPC services through the
-            <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener noreferrer">Model Context Protocol</a>. The agent starts
-            wireman itself, so there is no server to run. For Claude Code:
-        </p>
-        <CodeContainer command="claude mcp add wireman -- wireman mcp" />
-        <p style="padding-top:18px">
-            The agent can list your services, describe a method's request as JSON Schema, send a request, or return it as a
-            <code>wireman call</code> command for you to run. It uses the protos, default address, auth header and TLS settings from your
-            configuration; add <code>--config &lt;path&gt;</code> after <code>mcp</code> to use another one. Requests go to your real servers,
-            so keep your agent's approval of tool calls turned on.
-        </p>
-    </div>
-
-    <h2 id="ai">Fill Requests with AI</h2>
+    <h2 id="ai">AI</h2>
     <div class="section">
         <p>
             Press <code>Ctrl+g</code> (emacs: <code>Alt+g</code>) on the request page, describe the request or just press
@@ -153,10 +132,16 @@ command = 'claude -p'
 instructions = 'Use UUIDv7 for ids.'"
         />
         <p style="padding-top:18px">
-            It gets the request's schema and your prompt, never your auth headers, and <code>u</code> undoes it. Add the
-            <a href="#mcp">wireman MCP</a> to let the AI look up real data, e.g.
-            <code>claude -p --allowedTools mcp__wireman__call_method</code>.
+            It gets the request's schema and your prompt (not your auth headers). Add the <a href="#mcp">wireman MCP</a> to let the AI
+            look up real data, e.g. <code>claude -p --allowedTools mcp__wireman__call_method</code>.
         </p>
+        <p id="mcp">
+            <code>wireman mcp</code> lets AI agents like Claude Code list, describe and call your gRPC methods through the
+            <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener noreferrer">Model Context Protocol</a>, with the
+            settings from your configuration:
+        </p>
+        <CodeContainer command="claude mcp add --scope user wireman -- wireman mcp" />
+        <p style="padding-top:18px">Requests go to your real servers, so keep your agent's approval of tool calls turned on.</p>
     </div>
 
     <h2 id="tour">A Tour of Wireman</h2>
