@@ -90,6 +90,16 @@ impl Root<'_> {
         };
 
         Paragraph::new(Span::styled(info, theme.base.unfocused)).render(area, buf);
+
+        let mut messages = self.ctx.messages.borrow_mut();
+        messages.request.ai_button = None;
+        if self.ctx.tab == Tab::Messages && messages.config.ai.is_some() {
+            let label = Span::styled("✨ ", theme.highlight.focused);
+            let width = u16::try_from(label.width()).unwrap_or_default();
+            let button = Rect::new(area.right().saturating_sub(width), area.y, width, 1);
+            label.render(button, buf);
+            messages.request.ai_button = Some(button);
+        }
     }
 
     fn render_content(&self, area: Rect, buf: &mut Buffer) {

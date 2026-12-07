@@ -492,6 +492,9 @@ pub struct RequestModel {
 
     /// Hit-test area of the request editor
     pub content_area: Option<Rect>,
+
+    /// Hit-test area of the sparkle that fills the request with AI
+    pub ai_button: Option<Rect>,
 }
 
 impl RequestModel {
@@ -502,6 +505,7 @@ impl RequestModel {
             metadata: String::new(),
             window_size: 50,
             content_area: None,
+            ai_button: None,
         }
     }
 

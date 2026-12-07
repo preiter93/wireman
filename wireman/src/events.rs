@@ -369,6 +369,16 @@ impl App {
                 {
                     let pos = ratatui::prelude::Position { x: column, y: row };
                     let model_ref = self.ctx.messages.borrow();
+                    if model_ref
+                        .request
+                        .ai_button
+                        .is_some_and(|area| area.contains(pos))
+                    {
+                        drop(model_ref);
+                        self.ctx.messages_tab = MessagesTab::Request;
+                        self.ctx.messages.borrow_mut().ai.open_dialog();
+                        return;
+                    }
                     if let Some(area) = model_ref.request.content_area {
                         if area.contains(pos) && self.ctx.messages_tab != MessagesTab::Request {
                             drop(model_ref);
