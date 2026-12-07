@@ -15,6 +15,7 @@
         <a href="#getting-started">start</a>
         <a href="#cli">cli</a>
         <a href="#mcp">mcp</a>
+        <a href="#ai">ai</a>
         <a href="#tour">tour</a>
         <a href="#features">features</a>
         <a href="#reference">reference</a>
@@ -140,6 +141,24 @@ files = [
         </p>
     </div>
 
+    <h2 id="ai">Fill Requests with AI</h2>
+    <div class="section">
+        <p>
+            Press <code>Ctrl+g</code> (emacs: <code>Alt+g</code>) on the request page, describe the request or just press
+            <code>Enter</code>, and the configured command fills it:
+        </p>
+        <CodeContainer
+            command="[ai]
+command = 'claude -p'
+instructions = 'Use UUIDv7 for ids.'"
+        />
+        <p style="padding-top:18px">
+            It gets the request's schema and your prompt, never your auth headers, and <code>u</code> undoes it. Add the
+            <a href="#mcp">wireman MCP</a> to let the AI look up real data, e.g.
+            <code>claude -p --allowedTools mcp__wireman__call_method</code>.
+        </p>
+    </div>
+
     <h2 id="tour">A Tour of Wireman</h2>
 
     <Tour></Tour>
@@ -194,7 +213,14 @@ skin = '$WIREMAN_CONFIG_DIR/skins/dracula.toml'
 
 [keybindings]
 # Optional. 'vim' or 'emacs'. Defaults to vim.
-mode = 'vim'"
+mode = 'vim'
+
+[ai]
+# Optional. Fills requests with AI on Ctrl+g.
+command = 'claude -p'
+
+# Optional. Sent with every prompt.
+instructions = 'Use UUIDv7 for ids.'"
         />
         <p style="padding-top: 18px;">
             If you are interested in configuring wireman with your own theme, check out the custom
