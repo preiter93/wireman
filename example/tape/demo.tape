@@ -34,79 +34,89 @@ Sleep 1.0s
 Show
 
 # show help
-Sleep 0.2s
+Sleep 0.4s
 Type '?'
-Sleep 0.8s
+Sleep 1.0s
 Type '?'
+Sleep 0.4s
 
 # select the greeter
-Sleep 0.2s
 Type 'j'
-Sleep 0.2s
+Sleep 0.4s
 Enter
-Sleep 0.2s
+Sleep 0.4s
 Tab
-Sleep 0.2s
+Sleep 0.4s
 
 # address and token insertion
 Type 'j'
-Sleep 0.1s
-Type 'ji'
-Type@30ms '$(getToken.sh)'
-Sleep 0.1s
+Sleep 0.4s
+Type 'j'
+Sleep 0.4s
+Type 'i'
+Type '$(getToken.sh)'
+Sleep 0.4s
 Escape
-Sleep 0.1s
+Sleep 0.4s
 Tab
-Sleep 0.1s
+Sleep 0.4s
 
 # make the request
-Sleep 0.1s
-Type 'jwwwwa'
+Type 'j'
+Sleep 0.4s
+Type 'wwww'
+Sleep 0.4s
+Type 'a'
 Type 'John'
+Sleep 0.4s
 Escape
-Sleep 0.1s
+Sleep 0.4s
 Enter
-Sleep 0.3s
+Sleep 0.6s
 
 # show the response headers and trailers
 Type 'J'
-Sleep 0.2s
+Sleep 0.4s
 Type 'M'
-Sleep 0.6s
+Sleep 1.0s
 Type 'M'
-Sleep 0.2s
+Sleep 0.4s
 Type 'K'
-Sleep 0.3s
+Sleep 0.4s
 
 # let the AI fill the request
 Ctrl+G
-Sleep 0.3s
+Sleep 0.4s
 Type 'someone famous'
-Sleep 0.3s
+Sleep 0.4s
 Enter
 Sleep 2.2s
 Enter
-Sleep 0.8s
+Sleep 1.0s
 
 # back to the methods
 Escape
-Sleep 0.2s
+Sleep 0.4s
 Escape
-Sleep 0.2s
+Sleep 0.4s
 Type 'K'
-Sleep 0.2s
-Type 'jj'
-Sleep 0.2s
+Sleep 0.4s
+Type 'j'
+Sleep 0.4s
+Type 'j'
+Sleep 0.4s
 Enter
-Sleep 0.2s
-Type 'jj'
-Sleep 0.2s
+Sleep 0.4s
+Type 'j'
+Sleep 0.4s
+Type 'j'
+Sleep 0.4s
 Enter
-Sleep 0.2s
+Sleep 0.4s
 Enter
-Sleep 0.2s
+Sleep 0.4s
 Tab
-Sleep 0.2s
+Sleep 0.4s
 
 # stream the response
 Enter
