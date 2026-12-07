@@ -1,87 +1,142 @@
-# vhs tape/website.tape
-# cd tape/website
-# ffmpeg -i website.gif website_%03d.png
-# cp website_001.png website_026.png website_080.png website_170.png website_225.png website_249.png website_277.png website_326.png website_460.png website_526.png ../../../website/src/lib/assets/.
-# cp website_601.png ../../../website/src/lib/assets/.
+# VHS script for the images on the website.
+# Run `vhs tape/website.tape` with the website server (server/website) on port 50051.
+# Writes the images to website/src/lib/assets.
 
 Output "tape/website/website.gif"
-# Output "tape/website/" # does not work
 
 Set Margin 10
 Set Padding 2
 Set BorderRadius 2
 Set FontSize 16
-Set Width 830
-Set Height 570
-Set PlaybackSpeed 1.
-Set Framerate 1
+Set FontFamily "JetBrainsMono Nerd Font Mono"
+Set Width 1200
+Set Height 620
 Set TypingSpeed 1ms
 
-Type "export WIREMAN_CONFIG_DIR=$PWD/configs/website"
-Enter
+Hide
 Type 'alias wireman="../target/debug/wireman"'
 Enter
-Type "wireman"
+Type "export WIREMAN_CONFIG_DIR=$PWD/configs/website"
 Enter
-Type "?"
-Sleep 1s
-Type "?"
-Sleep 1s
+Type 'rm -rf history && clear && wireman'
 Enter
-Sleep 1s
-Type "j"
-Sleep 1s
-Enter
+Sleep 3s
+Show
 
-Sleep 1s
+# Help
+Type "?"
+Sleep 0.5s
+Screenshot "../website/src/lib/assets/help.png"
+Sleep 0.5s
+Type "?"
+Sleep 0.5s
+
+# Services and methods
+Screenshot "../website/src/lib/assets/services.png"
+Sleep 0.5s
+Enter
+Sleep 0.3s
+Type "j"
+Sleep 0.5s
+Screenshot "../website/src/lib/assets/method.png"
+Sleep 0.5s
+Enter
+Sleep 0.5s
+
+# Address and headers
 Type "j"
 Type "j"
 Type "i$(getToken.sh)"
-Sleep 1s
 Escape
-Sleep 1s
+Sleep 0.5s
+Screenshot "../website/src/lib/assets/headers.png"
+Sleep 0.5s
 Tab
+Sleep 0.5s
 
 # Request
-Sleep 1s
 Type "jwwwwa123"
 Escape
+Sleep 0.3s
+Enter
 Sleep 1s
-# Open external editor (nvim) in request field
+Screenshot "../website/src/lib/assets/request.png"
+Sleep 0.5s
+
+# Open the request in the system editor
 Ctrl+e
 Sleep 1s
-Type ":wq"
+Screenshot "../website/src/lib/assets/editor.png"
+Sleep 0.5s
+Type ":q"
 Enter
 Sleep 1s
-Enter
-Sleep 1s
-Type "2"
-Sleep 1s
+
+# Save the request
+Ctrl+S
+Sleep 0.5s
+Screenshot "../website/src/lib/assets/history.png"
+Sleep 2s
+
+# Copy the response
 Type "J"
-Sleep 1s
-Type "v"
-Sleep 1s
-Type "%"
-Sleep 1s
+Sleep 0.3s
+Type "v%"
+Sleep 0.5s
+Screenshot "../website/src/lib/assets/copy.png"
+Sleep 0.5s
 Type "y"
-Sleep 1s
+Sleep 0.3s
+Type "K"
+Sleep 0.5s
 
-# Selection
-Tab
-Sleep 1s
-Ctrl+e
-Sleep 1s
-Ctrl+S
-Sleep 1s
+# Fill the request with AI
+Ctrl+g
+Sleep 0.3s
+Type "an order from last week"
+Sleep 0.5s
+Screenshot "../website/src/lib/assets/ai.png"
+Sleep 0.5s
+Enter
+Sleep 2s
+
+# Configuration
 Escape
-Sleep 1s
-Ctrl+r
-Sleep 1.0s
-Sleep 1.0s
-Ctrl+r
-Sleep 1.0s
+Sleep 0.5s
+Escape
+Sleep 0.5s
+Ctrl+e
+Sleep 0.5s
+Screenshot "../website/src/lib/assets/config.png"
+Sleep 0.5s
+Escape
+Sleep 0.5s
 
-# Toggle horizontal split
-# This is usually Alt+S but alt does not seem to work in vhs
-Ctrl+S
-Sleep 2.0s
+# Server reflection
+Ctrl+r
+Sleep 0.5s
+Screenshot "../website/src/lib/assets/reflection.png"
+Sleep 0.5s
+Ctrl+r
+Sleep 0.5s
+
+# Split layout, set in a skin because vhs can't send Alt+s
+Hide
+Ctrl+c
+Type `rm -rf /tmp/wireman-split && cp -r configs/website /tmp/wireman-split && printf "\n[ui]\nskin = \"$PWD/tape/website-split.toml\"\n" >> /tmp/wireman-split/wireman.toml`
+Enter
+Type "clear && WIREMAN_CONFIG_DIR=/tmp/wireman-split wireman"
+Enter
+Sleep 3s
+Enter
+Sleep 0.3s
+Type "j"
+Enter
+Sleep 0.3s
+Tab
+Sleep 0.5s
+Enter
+Sleep 1s
+Show
+Screenshot "../website/src/lib/assets/split.png"
+Sleep 0.5s
