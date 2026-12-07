@@ -132,8 +132,8 @@ command = 'claude -p'
 instructions = 'Use UUIDv7 for ids.'"
         />
         <p style="padding-top:18px">
-            It gets the request's schema and your prompt (not your auth headers). Add the <a href="#mcp">wireman MCP</a> to let the AI
-            look up real data, e.g. <code>claude -p --allowedTools mcp__wireman__call_method</code>.
+            It gets the request's schema and your prompt (not your auth headers). Add the <a href="#mcp">wireman MCP</a> to let the AI look
+            up real data, e.g. <code>claude -p --allowedTools mcp__wireman__call_method</code>.
         </p>
         <p id="mcp">
             <code>wireman mcp</code> lets AI agents like Claude Code list, describe and call your gRPC methods through the
@@ -224,8 +224,8 @@ timeout = 30"
 
     <ContentCard title="Placeholders" initiallyExpanded={false}>
         <p>
-            Use placeholders in a request, like <code>{'{"id": "{{uuidv7}}"}'}</code>. They are replaced with fresh values on every send, also
-            in <code>wireman call</code> and when copying as gRPCurl.
+            Use placeholders in a request, like <code>{'{"id": "{{uuidv7}}"}'}</code>. They are replaced with fresh values on every send,
+            also in <code>wireman call</code> and when copying as gRPCurl.
         </p>
         <ul>
             <li><code>{'{{uuid}}'}</code> - A random UUID (v4).</li>
@@ -259,7 +259,7 @@ timeout = 30"
 </div>
 
 <footer class="footer">
-    <span>wireman v0.5.0</span>
+    <span>wireman v0.6.0</span>
     <span class="footer-links">
         <a href="https://github.com/preiter93/wireman" target="_blank" rel="noopener noreferrer">github</a>
         <a href="https://crates.io/crates/wireman" target="_blank" rel="noopener noreferrer">crates.io</a>
