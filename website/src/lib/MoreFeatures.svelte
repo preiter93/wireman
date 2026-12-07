@@ -14,21 +14,21 @@
 
     let elements: ShowElement[] = [
         {
+            title: 'Save history',
+            img: ImgResponse,
+            body: `
+<p>
+Sent requests are automatically saved. To save manually, type <code>&ltC-s&gt</code>. You can switch between the save buffers by entering the numbers <code>1-5</code>.
+</p>
+`
+        },
+        {
             title: 'Open in system editor',
             img: ImgOpenEditor,
             body: `
           <p>
               Press <code>&ltC-e&gt</code> in any input field in normal mode to open the content in your system editor.
           </p>
-`
-        },
-        {
-            title: 'Save history',
-            img: ImgResponse,
-            body: `
-            <p>
-Sent requests are automatically saved. To save manually, type <code>&ltC-s&gt</code>. You can switch between the save buffers by entering the numbers <code>1-5</code>.
-            </p>
 `
         },
         {
