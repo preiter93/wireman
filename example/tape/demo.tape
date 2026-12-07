@@ -19,11 +19,13 @@ Type 'alias wireman="../target/debug/wireman"'
 Enter
 Type 'rm -rf history && cp -r tape/demo-history history'
 Enter
+Type 'rm -rf /tmp/wireman-demo && cp -r configs/default /tmp/wireman-demo && cat tape/demo-ai.toml >> /tmp/wireman-demo/wireman.toml'
+Enter
 Type 'clear'
 Enter
 
 # initialization
-Type "export WIREMAN_CONFIG_DIR=$PWD/configs/default"
+Type "export WIREMAN_CONFIG_DIR=/tmp/wireman-demo"
 Enter
 Sleep 0.3s
 Type "wireman"
@@ -75,6 +77,16 @@ Type 'M'
 Sleep 0.2s
 Type 'K'
 Sleep 0.3s
+
+# let the AI fill the request
+Ctrl+G
+Sleep 0.3s
+Type 'someone famous'
+Sleep 0.3s
+Enter
+Sleep 2.2s
+Enter
+Sleep 0.8s
 
 # back to the methods
 Escape
