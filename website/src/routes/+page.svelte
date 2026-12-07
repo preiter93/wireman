@@ -5,7 +5,7 @@
     import InstallTabs from '#lib/InstallTabs.svelte';
     import Tour from '#lib/Tour.svelte';
     import MoreFeatures from '#lib/MoreFeatures.svelte';
-    import ImgHero from '#lib/assets/website_326.png';
+    import ImgHero from '#lib/assets/request.png';
 </script>
 
 <nav class="topbar">
@@ -32,7 +32,7 @@
     </div>
     <div class="window">
         <div class="window-bar">wireman — OrderService &gt; GetOrder</div>
-        <img src={ImgHero} alt="Wireman showing a gRPC response" width="830" height="570" />
+        <img src={ImgHero} alt="Wireman showing a gRPC response" width="1200" height="620" />
     </div>
 </header>
 

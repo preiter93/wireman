@@ -12,3 +12,6 @@ directory = '$HOME/Rust/wireman/example/history'
 
 [server]
 default_address = 'http://localhost:50051'
+[ai]
+command = "sh tape/website-ai.sh"
+instructions = "Use UUIDv7 for ids."

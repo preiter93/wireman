@@ -1,10 +1,10 @@
 <script lang="ts">
-    import ImgHelp from '#lib/assets/website_001.png';
-    import ImgServices from '#lib/assets/website_026.png';
-    import ImgMethod from '#lib/assets/website_080.png';
-    import ImgAuth from '#lib/assets/website_170.png';
-    import ImgRequest from '#lib/assets/website_225.png';
-    import ImgCopy from '#lib/assets/website_326.png';
+    import ImgHelp from '#lib/assets/help.png';
+    import ImgServices from '#lib/assets/services.png';
+    import ImgMethod from '#lib/assets/method.png';
+    import ImgAuth from '#lib/assets/headers.png';
+    import ImgRequest from '#lib/assets/request.png';
+    import ImgCopy from '#lib/assets/copy.png';
 
     type ShowElement = {
         title: string;

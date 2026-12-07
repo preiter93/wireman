@@ -1,9 +1,10 @@
 <script lang="ts">
-    import ImgOpenEditor from '#lib/assets/website_249.png';
-    import ImgResponse from '#lib/assets/website_277.png';
-    import ImgConfig from '#lib/assets/website_460.png';
-    import ImgReflection from '#lib/assets/website_526.png';
-    import ImgSplitLayout from '#lib/assets/website_601.png';
+    import ImgAiFill from '#lib/assets/ai.png';
+    import ImgOpenEditor from '#lib/assets/editor.png';
+    import ImgResponse from '#lib/assets/history.png';
+    import ImgConfig from '#lib/assets/config.png';
+    import ImgReflection from '#lib/assets/reflection.png';
+    import ImgSplitLayout from '#lib/assets/split.png';
 
     type ShowElement = {
         title: string;
@@ -13,6 +14,15 @@
     };
 
     let elements: ShowElement[] = [
+        {
+            title: 'Fill with AI',
+            img: ImgAiFill,
+            body: `
+<p>
+Press <code>&ltC-g&gt</code> or click the ✨ on the request page, describe the request, and the command in <code>[ai]</code> fills it in. Your instructions, like <code>Use UUIDv7 for ids.</code>, are sent along.
+</p>
+`
+        },
         {
             title: 'Save history',
             img: ImgResponse,
