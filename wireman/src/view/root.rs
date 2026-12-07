@@ -1,6 +1,11 @@
 use super::{
-    ai_dialog::AiDialog, configuration::ConfigurationDialog, headers::HeadersPage,
-    messages::MessagesPage, selection::SelectionPage, splash::Splash, util::spans_from_keys,
+    ai_dialog::AiDialog,
+    configuration::ConfigurationDialog,
+    headers::HeadersPage,
+    messages::MessagesPage,
+    selection::SelectionPage,
+    splash::{fade, Splash},
+    util::spans_from_keys,
 };
 use crate::{
     context::{AppContext, Tab},
@@ -147,7 +152,8 @@ impl Widget for Root<'_> {
         let theme = Theme::global();
         Block::new().style(theme.base.focused).render(area, buf);
 
-        if let Some(since) = self.ctx.splash() {
+        let splash = self.ctx.splash();
+        if let Some(since) = splash.filter(|since| Splash::is_showing(*since)) {
             Splash { since }.render(area, buf);
             return;
         }
@@ -193,6 +199,10 @@ impl Widget for Root<'_> {
                 model: &mut self.ctx.configuration.borrow_mut(),
             }
             .render(popup_area, buf);
+        }
+
+        if let Some(since) = splash {
+            fade(area, buf, Splash::app_opacity(since));
         }
     }
 }
