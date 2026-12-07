@@ -30,21 +30,12 @@ fn format_elapsed(elapsed: Duration) -> String {
     }
 }
 
-fn render_throbber(since: Instant, text: &str, area: Rect, buf: &mut Buffer) {
-    use ratatui::layout::Constraint::{Length, Min};
-    let theme = wireman_theme::Theme::global();
-
+/// Returns a spinner with what it waits for and how long it has been waiting.
+fn throbber(since: Instant, text: &str) -> String {
     let frames = since.elapsed().as_millis() / THROBBER_INTERVAL.as_millis();
     let frames = usize::try_from(frames).unwrap_or_default();
     let throbber = THROBBER[frames % THROBBER.len()];
-    let elapsed = format_elapsed(since.elapsed());
-
-    let inner = area.inner(Margin::new(1, 1));
-    let [_, middle, _] = Layout::vertical([Min(0), Length(1), Min(0)]).areas(inner);
-    Paragraph::new(format!("{throbber} {text} {elapsed}"))
-        .style(theme.base.focused)
-        .centered()
-        .render(middle, buf);
+    format!("{throbber} {text} {}", format_elapsed(since.elapsed()))
 }
 
 impl MessagesPage<'_> {
@@ -94,9 +85,13 @@ impl Widget for MessagesPage<'_> {
             Direction::Vertical => hint("K", "<A-k>"),
             Direction::Horizontal => hint("H", "<A-h>"),
         };
-        let title = format!(" Request ({key}) ");
+        let filling = self.model.ai.running_since;
+        let title = match filling {
+            Some(since) => format!(" {} ", throbber(since, "Filling request")),
+            None => format!(" Request ({key}) "),
+        };
 
-        let editor = if self.tab == MessagesTab::Request {
+        let editor = if self.tab == MessagesTab::Request && filling.is_none() {
             view_selected(&mut self.model.request.editor, title)
         } else {
             view_unselected(&mut self.model.request.editor, title)
@@ -104,10 +99,6 @@ impl Widget for MessagesPage<'_> {
 
         editor.render(request, buf);
         self.model.request.content_area = Some(request);
-
-        if let Some(running_since) = self.model.ai.running_since {
-            render_throbber(running_since, "Filling request", request, buf);
-        }
 
         // Request
         let key = match self.main_split {
@@ -134,7 +125,12 @@ impl Widget for MessagesPage<'_> {
         self.model.response.content_area = Some(response);
 
         if let Some(waiting_since) = self.model.waiting_since {
-            render_throbber(waiting_since, "Waiting for response", response, buf);
+            let inner = response.inner(Margin::new(1, 1));
+            let [_, middle, _] = Layout::vertical([Min(0), Length(1), Min(0)]).areas(inner);
+            Paragraph::new(throbber(waiting_since, "Waiting for response"))
+                .style(theme.base.focused)
+                .centered()
+                .render(middle, buf);
         }
 
         // Status line
