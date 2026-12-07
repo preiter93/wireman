@@ -215,6 +215,10 @@ Wireman supports all four gRPC method types and detects the type automatically f
 
 For client-side and bidirectional streaming, edit the request message and press `Enter` to send it, then edit and press `Enter` again for the next one. Press `Ctrl+d` to finish sending or `Esc` to cancel. Bidirectional responses are rendered live as they arrive, the client-side response once you finish with `Ctrl+d`.
 
+### Placeholders
+
+Use `{{uuid}}`, `{{uuidv7}}`, `{{shortId}}` or `{{now}}` in a request, like `{"id": "{{uuidv7}}"}`. They are replaced with fresh values on every send, also in `wireman call` and when copying as gRPCurl.
+
 ### External System Editor
 
 To edito text you can use your system's default editor (e.g., `export EDITOR=nvim`). When you're in normal mode on any input field, press `Ctrl+e` to open it in an external editor.

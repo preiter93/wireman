@@ -3717,8 +3717,10 @@ name = "wireman"
 version = "0.5.0"
 dependencies = [
  "arboard",
+ "chrono",
  "crossterm",
  "edtui",
+ "fastrand",
  "futures",
  "http",
  "libc",
@@ -3731,6 +3733,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tui-widget-list",
+ "uuid",
  "wireman-config",
  "wireman-event-handler",
  "wireman-logger",

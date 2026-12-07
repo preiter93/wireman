@@ -1,4 +1,4 @@
-use crate::features::{expand_auth_header, expand_header};
+use crate::features::{expand_auth_header, expand_header, placeholders};
 use crate::widgets::editor::pretty_format_json;
 use futures::StreamExt;
 use luna_grpc::{Client, Request, Schema, TlsConfig};
@@ -42,7 +42,7 @@ pub async fn run(
 
     let tls = TlsConfig::from_settings(config.tls.use_native, config.tls.custom_cert.clone())?;
 
-    let mut request = Request::from_json(method, data)?;
+    let mut request = Request::from_json(method, &placeholders::fill(data))?;
     for (key, value) in &all_headers {
         request.insert_metadata(key, value)?;
     }

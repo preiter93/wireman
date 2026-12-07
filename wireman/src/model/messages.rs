@@ -1,7 +1,7 @@
 #![allow(clippy::module_name_repetitions)]
 use super::{ai::AiModel, headers::HeadersModel, history::HistoryModel};
 use crate::events::InternalStreamData;
-use crate::features::{ai, grpcurl, wireman_call};
+use crate::features::{ai, grpcurl, placeholders, wireman_call};
 use crate::widgets::editor::{
     error_chain, pretty_format_json, yank_to_clipboard, ErrorKind, TextEditor,
 };
@@ -298,7 +298,7 @@ impl MessagesModel {
             self.response.editor.set_text_raw(&err.string());
             return Err(ErrorKind::default_error("No method selected"));
         };
-        let json = self.request.editor.get_text_raw();
+        let json = placeholders::fill(&self.request.editor.get_text_raw());
         let mut req = Request::from_json(method, &json)?;
 
         let headers = self.headers.borrow();
@@ -337,7 +337,7 @@ impl MessagesModel {
     pub fn yank_grpcurl(&mut self) {
         if let Some(method) = &self.selected_method {
             let address = self.headers.borrow().address();
-            let message = self.request.editor.get_text_raw();
+            let message = placeholders::fill(&self.request.editor.get_text_raw());
             let header = self.headers.borrow().headers();
 
             if let Ok(uri) = Uri::try_from(address) {
