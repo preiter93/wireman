@@ -1,5 +1,5 @@
-use ratatui::layout::Constraint::{Length, Min};
 use ratatui::prelude::*;
+use ratatui::widgets::{Block, BorderType, Padding};
 use std::time::{Duration, Instant};
 use wireman_theme::Theme;
 
@@ -12,16 +12,24 @@ const BLINK_INTERVAL: Duration = Duration::from_millis(400);
 /// How long the start screen and the fade into the app take.
 pub const SPLASH_DURATION: Duration = SPLASH.saturating_add(FADE);
 
-const PROMPT: [&str; 4] = ["╲   ", " ╲  ", " ╱  ", "╱   "];
+// Each glyph is drawn with half blocks, so two pixel rows make one terminal row.
+type Glyph = [&'static str; 6];
 
-const NAME: [&str; 4] = [
-    "    ·                     ",
-    "╷╷╷ ╷ ╭─╴ ╭─╮ ╭┬╮ ╭─╮ ╭─╮ ",
-    "│││ │ │   ├─╯ │││ ╭─┤ │ │ ",
-    "╰┴╯ ╵ ╵   ╰─╴ ╵╵╵ ╰─┴ ╵ ╵ ",
+const PROMPT: Glyph = ["##  ", " ## ", "  ##", "  ##", " ## ", "##  "];
+
+const NAME: [Glyph; 7] = [
+    ["     ", "#   #", "#   #", "# # #", "# # #", " # # "],
+    [" # ", "   ", "## ", " # ", " # ", "###"],
+    ["     ", "# ## ", "##  #", "#    ", "#    ", "#    "],
+    ["     ", " ### ", "#   #", "#####", "#    ", " ####"],
+    ["     ", "## # ", "# # #", "# # #", "# # #", "# # #"],
+    ["     ", " ### ", "    #", " ####", "#   #", " ####"],
+    ["     ", "# ## ", "##  #", "#   #", "#   #", "#   #"],
 ];
 
-const CURSOR: [&str; 4] = [" ", "▐", "▐", "▐"];
+const CURSOR: Glyph = ["###", "###", "###", "###", "###", "###"];
+
+const NO_CURSOR: Glyph = ["   ", "   ", "   ", "   ", "   ", "   "];
 
 /// The `❯ wireman` prompt that greets you on start.
 pub struct Splash {
@@ -45,34 +53,72 @@ impl Splash {
         let fade_out = SPLASH.saturating_sub(elapsed).as_secs_f32() / FADE.as_secs_f32();
         fade_in.min(fade_out).min(1.0)
     }
-}
 
-impl Widget for Splash {
-    fn render(self, area: Rect, buf: &mut Buffer) {
+    fn glyphs(&self) -> Vec<(Glyph, Style)> {
         let theme = Theme::global();
-        let orange = theme.highlight.focused;
-
         let blinks = self.since.elapsed().as_millis() / BLINK_INTERVAL.as_millis();
         let cursor = if blinks.is_multiple_of(2) {
             CURSOR
         } else {
-            [" "; 4]
+            NO_CURSOR
         };
 
-        let lines: Vec<Line> = (0..4)
-            .map(|row| {
-                Line::from(vec![
-                    Span::styled(PROMPT[row], orange),
-                    Span::styled(NAME[row], theme.base.focused),
-                    Span::styled(cursor[row], orange),
-                ])
-            })
-            .collect();
+        let mut glyphs = vec![(PROMPT, theme.highlight.focused), (NO_CURSOR, Style::new())];
+        glyphs.extend(NAME.map(|glyph| (glyph, theme.base.focused)));
+        glyphs.push((NO_CURSOR, Style::new()));
+        glyphs.push((cursor, theme.highlight.focused));
+        glyphs
+    }
+}
 
-        let [_, middle, _] = Layout::vertical([Min(0), Length(4), Min(0)]).areas(area);
-        Text::from(lines).centered().render(middle, buf);
+impl Widget for Splash {
+    #[allow(clippy::cast_possible_truncation)]
+    fn render(self, area: Rect, buf: &mut Buffer) {
+        let theme = Theme::global();
+        let text = Text::from(half_blocks(&self.glyphs()));
+
+        let block = Block::bordered()
+            .border_type(BorderType::Rounded)
+            .border_style(theme.border.focused)
+            .padding(Padding::symmetric(3, 1));
+        let width = text.width() as u16 + 8;
+        let height = text.height() as u16 + 4;
+        let splash = area.centered(
+            Constraint::Length(width.min(area.width)),
+            Constraint::Length(height.min(area.height)),
+        );
+
+        let inner = block.inner(splash);
+        block.render(splash, buf);
+        text.render(inner, buf);
         fade(area, buf, self.opacity());
     }
+}
+
+/// Draws the glyphs side by side, with one pixel of space between them.
+fn half_blocks(glyphs: &[(Glyph, Style)]) -> Vec<Line<'static>> {
+    (0..3)
+        .map(|row| {
+            let mut spans = Vec::new();
+            for (glyph, style) in glyphs {
+                let top = glyph[row * 2].chars();
+                let bottom = glyph[row * 2 + 1].chars();
+                let pixels: String = top
+                    .zip(bottom)
+                    .map(|pixels| match pixels {
+                        ('#', '#') => '█',
+                        ('#', _) => '▀',
+                        (_, '#') => '▄',
+                        _ => ' ',
+                    })
+                    .collect();
+                spans.push(Span::raw(" "));
+                spans.push(Span::styled(pixels, *style));
+            }
+            spans.remove(0);
+            Line::from(spans)
+        })
+        .collect()
 }
 
 /// Blends the text colors of an area into their background.
