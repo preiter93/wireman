@@ -205,7 +205,10 @@ mode = 'vim'
 command = 'claude -p'
 
 # Optional. Sent with every prompt.
-instructions = 'Use UUIDv7 for ids.'"
+instructions = 'Use UUIDv7 for ids.'
+
+# Optional. Seconds to wait for the AI. Defaults to 30.
+timeout = 30"
         />
         <p style="padding-top: 18px;">
             If you are interested in configuring wireman with your own theme, check out the custom
@@ -217,6 +220,19 @@ instructions = 'Use UUIDv7 for ids.'"
                 >skins
             </a>.
         </p>
+    </ContentCard>
+
+    <ContentCard title="Placeholders" initiallyExpanded={false}>
+        <p>
+            Use placeholders in a request, like <code>{'{"id": "{{uuidv7}}"}'}</code>. They are replaced with fresh values on every send, also
+            in <code>wireman call</code> and when copying as gRPCurl.
+        </p>
+        <ul>
+            <li><code>{'{{uuid}}'}</code> - A random UUID (v4).</li>
+            <li><code>{'{{uuidv7}}'}</code> - A UUID v7, sortable by time.</li>
+            <li><code>{'{{shortId}}'}</code> - 8 random letters and digits.</li>
+            <li><code>{'{{now}}'}</code> - The current time in RFC 3339, like <code>2026-12-07T21:47:23.665Z</code>.</li>
+        </ul>
     </ContentCard>
 
     <ContentCard title="Command line flags" initiallyExpanded={false}>
