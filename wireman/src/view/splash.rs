@@ -1,5 +1,5 @@
 use ratatui::prelude::*;
-use ratatui::widgets::{Block, BorderType, Padding};
+use ratatui::widgets::{Block, BorderType};
 use std::time::{Duration, Instant};
 use wireman_theme::Theme;
 
@@ -75,22 +75,18 @@ impl Widget for Splash {
     #[allow(clippy::cast_possible_truncation)]
     fn render(self, area: Rect, buf: &mut Buffer) {
         let theme = Theme::global();
-        let text = Text::from(half_blocks(&self.glyphs()));
-
         let block = Block::bordered()
             .border_type(BorderType::Rounded)
-            .border_style(theme.border.focused)
-            .padding(Padding::symmetric(3, 1));
-        let width = text.width() as u16 + 8;
-        let height = text.height() as u16 + 4;
-        let splash = area.centered(
-            Constraint::Length(width.min(area.width)),
-            Constraint::Length(height.min(area.height)),
-        );
+            .border_style(theme.border.focused);
+        let inner = block.inner(area);
+        block.render(area, buf);
 
-        let inner = block.inner(splash);
-        block.render(splash, buf);
-        text.render(inner, buf);
+        let text = Text::from(half_blocks(&self.glyphs()));
+        let center = inner.centered(
+            Constraint::Length((text.width() as u16).min(inner.width)),
+            Constraint::Length((text.height() as u16).min(inner.height)),
+        );
+        text.render(center, buf);
         fade(area, buf, self.opacity());
     }
 }
